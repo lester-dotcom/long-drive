@@ -63,7 +63,8 @@ h1 span+span i{background-color:var(--red)}
 #result .go{background:var(--red);color:#fff;width:100%;min-height:54px;font-size:20px}
 .two #sndBtn,.two #recBtn{padding:0;font-size:15px;white-space:nowrap}.half{display:grid;grid-template-columns:1fr 1fr;gap:8px}.half .mode{margin-top:0;min-height:62px;padding:8px 12px}.half .mode b{font-size:26px}.mode.pale{background:#e3ebdd;color:var(--ink)}
 .wind{background:var(--deep);color:#fff;border-radius:6px;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:0 4px;padding:3px 7px 3px 6px;box-shadow:0 2px 8px #0004;text-align:center;line-height:1}.wind svg{width:30px;height:34px;grid-row:1/3}.wind b{font-size:25px;align-self:end}.wind span{font-size:14px;font-weight:600;align-self:start}
-.lb{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:16px}.lb td{padding:4px 0;border-top:1px solid var(--line)}.lb td:first-child{width:26px;font-weight:700}.lb td:last-child{text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif}.lb .me td{background:var(--gold)}.lb .me td:first-child{padding-left:5px}.lb .me td:last-child{padding-right:5px}
+.lb{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:16px}.lb td{padding:4px 0;border-top:1px solid var(--line)}.lb td:first-child{width:26px;font-weight:700}.lb td:nth-child(3){text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif}.lb .me td{background:var(--gold)}.lb .me td:first-child{padding-left:5px}.lb .me td:last-child{padding-right:5px}.lb td{white-space:nowrap}
+.lgs{margin-top:12px!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}.lgs button{min-height:44px;padding:0 2px;font-size:14px;background:#e3ebdd}.lgs button[aria-checked=true]{background:var(--deep);color:#fff}.lgs button:disabled{color:#5c6f62;background:#f0f4ec;cursor:default}.lb .up td:first-child{color:var(--red)}.lb td.pt{width:44px;font:600 15px/1 Barlow,sans-serif;text-align:right}.stop.solo{grid-template-columns:minmax(0,1fr) auto}.stop i{font:700 20px/1 "Barlow Condensed",sans-serif}
 .stop{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 10px;align-items:center;border-top:2px solid var(--line);padding:8px 0}.stop b{font-size:22px;line-height:1.1;display:block}.stop span{font-size:14px;font-weight:600;color:#3d5a47;line-height:1.25;display:block}.stop button{padding:0 4px;background:var(--red);color:#fff;font-size:16px}.stop button.use{background:var(--deep)}.stop button:disabled{background:#e3ebdd;color:#5c6f62;cursor:default}.stop .n{color:var(--red)}
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}.two button{padding:0 6px;background:#e3ebdd;font-size:15px}
 </style>
@@ -135,7 +136,7 @@ function size(){W=innerWidth;H=innerHeight;px=Math.max(2,Math.round(H/420));SW=M
   HOR=Math.round(SH*.37);F=SH*.48;BALLROW=Math.round(SH*.85);R=Math.min(62,SW*.37)*px;makeSky()}
 
 /* ---------- storage and sound ---------- */
-const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0;let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
+const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{},lv:0,at:0,s:{},w:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0;let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
 const worth=(p,k,o)=>p+Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0)+o.reduce((t,i)=>t+DRV[i].cost,0);
 /* takes in a saved game: keeps the better of each best, and whichever kit has more earned in it */
 const groupOf=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
@@ -144,7 +145,10 @@ function take(s,here){if(here)cal=clamp(Math.round(+s.cal)||0,-120,120);const n=
   const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])];
   if(worth(n(s.pts),sk,ow)>=worth(pts,SK,owned)){pts=n(s.pts);Object.assign(SK,sk);owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
   car=Math.max(car,n(s.car),worth(pts,SK,owned));
-  const q=s.tour||{};trn.open=Math.max(trn.open,Math.min(9,n(q.open)));for(let i=0;i<10;i++){const v=n((q.pl||{})[i]);if(v)trn.pl[i]=Math.min(trn.pl[i]||9,v)}dn=Math.max(dn,n(s.dn));
+  const q=s.tour||{};trn.open=Math.max(trn.open,Math.min(9,n(q.open)));for(let i=0;i<20;i++){const v=n((q.pl||{})[i]);if(v)trn.pl[i]=Math.min(trn.pl[i]||9,v)}
+  const olv=trn.lv;trn.lv=Math.min(4,Math.max(trn.lv,n(q.lv),q.lv===undefined?n(q.open)/3|0:0));trn.at=q.at===undefined||trn.lv>olv&&n(q.lv)!==trn.lv?trn.lv:Math.min(trn.lv,n(q.at));
+  for(let l=0;l<5;l++){const v=n((q.w||{})[l]),x=(q.s||{})[l];if(v)trn.w[l]=Math.min(trn.w[l]||9,v);if(x&&Array.isArray(x.p)&&x.p.length===8&&n(x.i)<4&&(!trn.s[l]||n(x.i)>trn.s[l].i))trn.s[l]={i:n(x.i),p:x.p.map(n),f:(Array.isArray(x.f)?x.f:[]).map(n),m:x.m&&x.m.ev&&Array.isArray(x.m.balls)&&x.m.wind?x.m:null}}
+  dn=Math.max(dn,n(s.dn));
   const e=s.dy;if(e&&/^\d{8}$/.test(e.key)&&e.key>=dy.key){if(e.key>dy.key)dy={key:e.key,L:{b:0,t:0},A:{b:0,t:0}};for(const k of['L','A'])dy[k]={b:Math.max(dy[k].b,n((e[k]||{}).b)),t:Math.max(dy[k].t,Math.min(3,n((e[k]||{}).t)))}}
  for(const k in s.aw||{})if(s.aw[k])AWD[k]=1;
   const w=s.me;if(w&&!me.name&&/^[a-z0-9]{20}$/.test(w.uid))me={uid:w.uid,name:String(w.name||'').slice(0,16),g:groupOf(w.g),q:(Array.isArray(w.q)?w.q:[]).filter(x=>x&&/^[LA]\d{8}$/.test(x.k)&&x.v>0).slice(-6).map(x=>({k:x.k,v:n(x.v)}))};
@@ -173,24 +177,45 @@ TREES.push(spr46(g=>{for(const[x,y,w,h]of[[13,8,8,38],[4,18,6,12],[4,26,12,6],[2
  spr46(g=>{for(let i=0;i<34;i++){const x=16+Math.sin(i/13)*4|0;g.fillStyle='#3a261c';g.fillRect(x-1,12+i,6,1);g.fillStyle=i%4?'#8a6040':'#6c4830';g.fillRect(x,12+i,4,1)}for(const[dx,dy]of[[-1,.1],[-1,.7],[1,.1],[1,.7],[-.5,-.5],[.6,-.5]])for(let i=0;i<15;i++){const x=17+dx*i,y=11+dy*i*.5+i*i*.035;g.fillStyle='#14402f';g.fillRect(x|0,y|0,3,5);g.fillStyle=i%3?'#2f8a52':'#6fc06a';g.fillRect(x|0,y|0,3,3)}}), // 4 palm
  spr46(g=>{g.fillStyle='#4a3428';g.fillRect(15,36,5,10);for(let i=0;i<4;i++)for(let j=0;j<11;j++){const w=2+j*(.55+i*.18)|0,y=2+i*8+j;g.fillStyle='#17343c';g.fillRect(16-w,y,w*2+1,1);g.fillStyle='#2c5f5c';g.fillRect(17-w,y,w,1);if(j<5){g.fillStyle='#f4fafc';g.fillRect(17-w,y,w*2-1,1)}}}), // 5 snowy pine
  spr46(g=>{for(const[x,y,w]of[[17,34,14],[9,38,8],[25,39,8]]){for(let j=0;j<46-y;j++){const k=Math.min(w,3+j*1.6)|0;g.fillStyle='#3a2f33';g.fillRect(x-k,y+j,k*2,1);g.fillStyle='#7d6a66';g.fillRect(x-k+1,y+j,k,1);if(j<4){g.fillStyle='#b39c8e';g.fillRect(x-k+1,y+j,k,1)}}}}), // 6 rock
- spr46(g=>{for(let i=0;i<22;i++){const x=3+hash(i)*28,h=12+hash(i+40)*22;g.fillStyle=['#8d8a4a','#c2b56a','#6f7a42'][i%3];g.fillRect(x|0,46-h|0,2,h|0)}})); // 7 dune grass
-const TSZ=[1,1,1,.62,1.1,1.05,.55,.3];
+ spr46(g=>{for(let i=0;i<22;i++){const x=3+hash(i)*28,h=12+hash(i+40)*22;g.fillStyle=['#8d8a4a','#c2b56a','#6f7a42'][i%3];g.fillRect(x|0,46-h|0,2,h|0)}}), // 7 dune grass
+ spr46(g=>{for(let i=0;i<34;i++){const x=16+Math.sin(i/13)*4|0;g.fillStyle='#1a1038';g.fillRect(x-1,12+i,6,1);g.fillStyle=i%5?'#3a2470':'#ff3fd0';g.fillRect(x,12+i,4,1)}for(const[dx,dy]of[[-1,.1],[-1,.7],[1,.1],[1,.7],[-.5,-.5],[.6,-.5]])for(let i=0;i<15;i++){const x=17+dx*i|0,y=11+dy*i*.5+i*i*.035|0;g.fillStyle='#0a2a3c';g.fillRect(x,y,3,5);g.fillStyle='#2ff3ff';g.fillRect(x,y,3,1)}}), // 8 neon palm
+ spr46(g=>{for(let i=0;i<30;i++){const w=4+(i>22?i-22:0);g.fillStyle='#22170f';g.fillRect(17-(w>>1)-1,16+i,w+2,1);g.fillStyle=i%3?'#6a4a2c':'#4f3620';g.fillRect(17-(w>>1),16+i,w,1)}const q=[[9,12,8],[25,11,8],[17,8,9],[17,15,8]];q.forEach(a=>blob(g,a[0],a[1],a[2],'#0a2a1c'));q.forEach(a=>blob(g,a[0],a[1]-1,a[2]-1,'#156038'));q.forEach(a=>blob(g,a[0]-1,a[1]-3,a[2]-4,'#2f9a4a'));for(let i=0;i<8;i++){const x=3+i*4,h=6+hash(i)*14|0;g.fillStyle='#2c7a3c';g.fillRect(x,17,1,h);g.fillStyle='#ff5a6e';if(i%3===1)g.fillRect(x-1,16+h,3,2)}}), // 9 jungle tree
+ ...[['#4a1f3a','#c25a8c','#f29ac0','#ffd9ea'],['#4a1d14','#b2452a','#e07a32','#ffc04d']].map(k=>spr46(g=>{g.fillStyle='#2c1d1b';g.fillRect(15,28,5,18);g.fillStyle='#5b3a2a';g.fillRect(16,28,2,18);const q=[[17,12,11],[9,20,8],[25,21,8]];q.forEach(a=>blob(g,a[0],a[1],a[2],k[0]));q.forEach(a=>blob(g,a[0],a[1]-1,a[2]-1,k[1]));q.forEach(a=>blob(g,a[0]-2,a[1]-3,a[2]-4,k[2]));for(let i=0;i<30;i++){const a=q[i%3];g.fillStyle=k[3];g.fillRect(a[0]-6+hash(i+5)*10|0,a[1]-8+hash(i*3+2)*13|0,2,1)}})), // 10 blossom, 11 autumn
+ spr46(g=>{for(const[dx,h]of[[-1,.9],[-.6,1.5],[0,1.8],[.6,1.5],[1,.9]])for(let i=0;i<16;i++){const x=17+dx*i|0,y=45-h*i+i*i*.055*h|0;g.fillStyle='#0c3320';g.fillRect(x-1,y-1,5,5);g.fillStyle=i%3?'#2a8a44':'#6cc85a';g.fillRect(x,y,3,3)}})); // 12 fern
+const TSZ=[1,1,1,.62,1.1,1.05,.55,.3,1.15,1.35,.95,.95,.45];
 const PARK={air:1,run:1,half:30,wind:[-8,8,7],sky:['#355f8c','#4f7ba0','#7f97ab','#c39f9c','#f0a884','#ffbf80','#ffdc9a'],sun:'#fff3c4',cloud:['#fbd9bd','#e59a86'],hill:['#6d7f92','#3a5f5c'],rough:['#3c7a41','#37733d','#4f8560'],fair:['#7cc04d','#6db246','#8dbf72','#84b76e'],trees:[0,1,2],pyl:1,gap:1};
-/* the tour: ten venues. w is the score that usually wins, g the gap between rivals */
+/* venues. A place in this list is its id in saves, so only ever add to the end. w is a typical good score there for a player of that league's standard */
 const STOPS=[
- {n:'Oakfield Park',tier:0,fmt:'long',t:'Parkland, light wind.',w:431,g:9},
- {n:'Saltmarsh Links',tier:0,fmt:'avg',t:'Windy, firm ground.',w:376,g:12,run:1.1,wind:[-13,13,10],sky:['#6d8ea6','#86a3b5','#a3b9c4','#bfcdd1','#d5dbd8','#e6e4d8','#f0ead6'],sun:'#fffbe8',cloud:['#f4f4ee','#aebcc4'],hill:['#7f9db0','#5b8296'],sea:1,rough:['#a79b5c','#9c9053','#a5a478'],fair:['#8fb653','#82a94a','#a5b978','#9cb171'],trees:[7],pyl:0,gap:.6},
- {n:'Quarry Bottom',tier:0,fmt:'long',t:'Sheltered, narrow grid.',w:438,g:9,half:25,wind:[-3,3,2],sky:['#5b87b0','#7ba3c2','#9fbfcf','#c5d6d3','#e8dfc0','#f3d6a0','#f7c987'],cloud:['#ffffff','#d5cdbd'],hill:['#b08d6c','#8a6a55'],peak:.7,rough:['#a98a68','#9e7f5e','#a89782'],trees:[6,6,1],gap:1},
- {n:'Highmoor',tier:1,fmt:'avg',t:'Strong crosswinds, soft ground.',w:387,g:10,run:.9,wind:[-9,9,14],sky:['#5a6b80','#6d7d8f','#84909c','#9ca3a8','#b3b4b2','#c9c3b6','#dccfb4'],sun:null,cloud:['#c7ccd0','#77838f'],hill:['#6a6f86','#4d5a5e'],peak:.8,rough:['#7d5f7b','#73566f','#80757f'],fair:['#74a850','#699b47','#8fab74','#86a26c'],trees:[7,2,6],pyl:0,gap:1.4},
- {n:'Dust Bowl Flats',tier:1,fmt:'long',t:'Hot, firm and fast.',w:470,g:9,run:1.13,wind:[-6,10,6],sky:['#3f86c4','#5f9fd2','#86b9dc','#b2d2dd','#e0ddc4','#f4d59a','#f6c077'],cloud:['#fff6e2','#e6c79c'],hill:['#c98a5e','#a5674a'],peak:.6,rough:['#d9a868','#cf9c5c','#d0a97b'],fair:['#93bb4c','#86ad43','#a9bb74','#a0b16b'],trees:[3,3,6],pyl:0,gap:1.6},
- {n:'Palm Cove',tier:1,fmt:'avg',t:'Sea breeze that changes every visit.',w:400,g:10,wind:[-14,14,9],sky:['#2f7fc0','#4c98d0','#74b4dc','#9fd0e4','#c8e4e2','#ecebd0','#ffe9b8'],cloud:['#ffffff','#bcd8e2'],hill:['#3f9fc0','#2b86ae'],sea:1,rough:['#e6d3a0','#dcc792','#d8cba6'],fair:['#5fc05e','#52b153','#85c085','#7ab67b'],trees:[4],pyl:0,gap:1.1},
- {n:'Eagle Pass',tier:2,fmt:'long',t:'Thin mountain air: everything flies.',w:508,g:9,air:.88,wind:[-7,7,7],sky:['#2f6fb0','#4886c2','#6ba0d0','#94bcdc','#bcd4e4','#dde6ea','#f2efe6'],cloud:['#ffffff','#c2d2de'],hill:['#7f93ad','#5e7a86'],peak:2.2,rough:['#4f8a4a','#487f44','#6a9468'],trees:[2,2,5],gap:.9},
- {n:'Frostholm',tier:2,fmt:'avg',t:'Frozen ground, slightly narrow grid.',w:426,g:9,run:1.18,half:27,wind:[-9,9,8],sky:['#4a6c96','#6485aa','#839fbe','#a5b9d0','#c6cfe0','#e2d9e4','#f3dfe0'],cloud:['#ffffff','#c3cbdc'],hill:['#9fb2ca','#7c95ae'],peak:1.5,rough:['#eef5f8','#e2ecf2','#d3dfe8'],fair:['#8cc7ae','#7dbaa1','#a3cbbb','#98c1b1'],trees:[5],gap:1},
- {n:'Ember Ridge',tier:2,fmt:'long',t:'Volcano country with swirling wind.',w:470,g:9,wind:[-12,12,10],sky:['#2a1a2e','#45223a','#6b2c42','#983a42','#c8523c','#ea7a3c','#ffab4d'],sun:'#ffe07a',cloud:['#7a4450','#4d2b3c'],hill:['#4a2c38','#2f2029'],peak:1.8,rough:['#4a3a3e','#423338','#574a4e'],fair:['#6fa548','#64983f','#7d9c63','#74935b'],trees:[6,6,7],gap:1.2},
- {n:'City Lights Arena',tier:3,fmt:'long',t:'The World Final, under the lights.',w:474,g:8,half:28,wind:[-8,8,8],sky:['#0c1230','#131b40','#1c2650','#2a3464','#3d4478','#5a5688','#7d6a94'],sun:'#f4f0d8',stars:1,cloud:['#2c3560','#1e2750'],hill:['#1b2348','#0f1530'],city:1,rough:['#1f4a3c','#1a4135','#2a4c4a'],fair:['#59a84a','#4d9a41','#5b8f5c','#528555'],trees:[0,1,2],gap:1.1}
+ {n:'Oakfield Park',w:434,fmt:'long',t:'Parkland, light wind.'},
+ {n:'Saltmarsh Links',w:375,fmt:'avg',t:'Windy, firm ground.',run:1.1,wind:[-13,13,10],sky:['#6d8ea6','#86a3b5','#a3b9c4','#bfcdd1','#d5dbd8','#e6e4d8','#f0ead6'],sun:'#fffbe8',cloud:['#f4f4ee','#aebcc4'],hill:['#7f9db0','#5b8296'],sea:1,rough:['#a79b5c','#9c9053','#a5a478'],fair:['#8fb653','#82a94a','#a5b978','#9cb171'],trees:[7],pyl:0,gap:.6},
+ {n:'Quarry Bottom',w:441,fmt:'long',t:'Sheltered, narrow grid.',half:25,wind:[-3,3,2],sky:['#5b87b0','#7ba3c2','#9fbfcf','#c5d6d3','#e8dfc0','#f3d6a0','#f7c987'],cloud:['#ffffff','#d5cdbd'],hill:['#b08d6c','#8a6a55'],peak:.7,rough:['#a98a68','#9e7f5e','#a89782'],trees:[6,6,1],gap:1},
+ {n:'Highmoor',w:371,fmt:'avg',t:'Strong crosswinds, soft ground.',run:.9,wind:[-9,9,14],sky:['#5a6b80','#6d7d8f','#84909c','#9ca3a8','#b3b4b2','#c9c3b6','#dccfb4'],sun:null,cloud:['#c7ccd0','#77838f'],hill:['#6a6f86','#4d5a5e'],peak:.8,rough:['#7d5f7b','#73566f','#80757f'],fair:['#74a850','#699b47','#8fab74','#86a26c'],trees:[7,2,6],pyl:0,gap:1.4},
+ {n:'Dust Bowl Flats',w:454,fmt:'long',t:'Hot, firm and fast.',run:1.13,wind:[-6,10,6],sky:['#3f86c4','#5f9fd2','#86b9dc','#b2d2dd','#e0ddc4','#f4d59a','#f6c077'],cloud:['#fff6e2','#e6c79c'],hill:['#c98a5e','#a5674a'],peak:.6,rough:['#d9a868','#cf9c5c','#d0a97b'],fair:['#93bb4c','#86ad43','#a9bb74','#a0b16b'],trees:[3,3,6],pyl:0,gap:1.6},
+ {n:'Palm Cove',w:386,fmt:'avg',t:'Sea breeze that changes every visit.',wind:[-14,14,9],sky:['#2f7fc0','#4c98d0','#74b4dc','#9fd0e4','#c8e4e2','#ecebd0','#ffe9b8'],cloud:['#ffffff','#bcd8e2'],hill:['#3f9fc0','#2b86ae'],sea:1,rough:['#e6d3a0','#dcc792','#d8cba6'],fair:['#5fc05e','#52b153','#85c085','#7ab67b'],trees:[4],pyl:0,gap:1.1},
+ {n:'Eagle Pass',w:490,fmt:'long',t:'Thin mountain air: everything flies.',air:.88,wind:[-7,7,7],sky:['#2f6fb0','#4886c2','#6ba0d0','#94bcdc','#bcd4e4','#dde6ea','#f2efe6'],cloud:['#ffffff','#c2d2de'],hill:['#7f93ad','#5e7a86'],peak:2.2,rough:['#4f8a4a','#487f44','#6a9468'],trees:[2,2,5],gap:.9},
+ {n:'Frostholm',w:409,fmt:'avg',t:'Frozen ground, slightly narrow grid.',run:1.18,half:27,wind:[-9,9,8],sky:['#4a6c96','#6485aa','#839fbe','#a5b9d0','#c6cfe0','#e2d9e4','#f3dfe0'],cloud:['#ffffff','#c3cbdc'],hill:['#9fb2ca','#7c95ae'],peak:1.5,rough:['#eef5f8','#e2ecf2','#d3dfe8'],fair:['#8cc7ae','#7dbaa1','#a3cbbb','#98c1b1'],trees:[5],gap:1},
+ {n:'Ember Ridge',w:456,fmt:'long',t:'Volcano country with swirling wind.',wind:[-12,12,10],sky:['#2a1a2e','#45223a','#6b2c42','#983a42','#c8523c','#ea7a3c','#ffab4d'],sun:'#ffe07a',cloud:['#7a4450','#4d2b3c'],hill:['#4a2c38','#2f2029'],peak:1.8,rough:['#4a3a3e','#423338','#574a4e'],fair:['#6fa548','#64983f','#7d9c63','#74935b'],trees:[6,6,7],gap:1.2},
+ {n:'City Lights Arena',w:465,fmt:'long',t:'Floodlit stadium in the middle of town.',half:28,wind:[-8,8,8],sky:['#0c1230','#131b40','#1c2650','#2a3464','#3d4478','#5a5688','#7d6a94'],sun:'#f4f0d8',stars:1,beam:1,cloud:['#2c3560','#1e2750'],hill:['#1b2348','#0f1530'],city:1,rough:['#1f4a3c','#1a4135','#2a4c4a'],fair:['#59a84a','#4d9a41','#5b8f5c','#528555'],trees:[0,1,2],gap:1.1},
+ {n:'Bluebell Wood',w:384,fmt:'avg',t:'Tight tree-lined grid, hardly any wind.',half:26,wind:[-3,3,3],rough:['#5f6fb8','#5563aa','#6f7aa8'],sky:['#4f8fc6','#6ea6d2','#92bfdc','#b6d5e2','#d6e6e0','#eaf0da','#f6f2d2'],cloud:['#ffffff','#c8d8e0'],hill:['#6f9a86','#4c7a5c'],trees:[0,1,1],pyl:0,gap:.55},
+ {n:'Neon Mile',w:445,fmt:'long',t:'Midnight. Glowing ball, glowing markers.',run:1.06,wind:[-6,6,5],sky:['#0a0420','#160a36','#260f50','#3d1468','#5f1a7c','#8f2088','#d43a94'],sun:'#ffd23e',stars:1,city:1,cloud:['#5a1d78','#3a1458'],hill:['#1c0d3c','#10072a'],rough:['#120a2a','#0e0722','#1a0f36'],fair:['#14343c','#102b34','#173a44','#13323c'],trees:[8],pyl:0,gap:1.5,neon:1},
+ {n:'Emerald Jungle',w:384,fmt:'avg',t:'Steamy, narrow, and the air is heavy.',air:1.07,half:27,wind:[-4,4,4],run:.92,sky:['#3c7a78','#55908a','#72a698','#92bca4','#b2cfae','#cfdfb8','#e6ecc4'],sun:'#fbffe0',cloud:['#dceccf','#a4c4ac'],hill:['#4f8a6a','#2c6346'],peak:1.35,rough:['#1f6a3a','#1a5e33','#367a50'],fair:['#6cc452','#5fb547','#7cb866','#70ac5b'],trees:[9,9,12,4],pyl:0,gap:.45},
+ {n:'Autumn Vale',w:453,fmt:'long',t:'Gusty hills in red and gold.',wind:[-10,13,8],sky:['#4a6f9a','#6a8aac','#8fa5b8','#b8bdb6','#dcc9a4','#f0cf94','#f8d68a'],cloud:['#fff2dc','#d8b898'],hill:['#a8705a','#7a4c3e'],peak:.9,rough:['#a8752f','#9b6a29','#a07c4c'],trees:[11,11,2],gap:.7},
+ {n:'Harbour Lights',w:400,fmt:'avg',t:'Floodlit by the sea, with a night breeze.',wind:[-11,11,9],sky:['#070b1f','#0b1130','#111a40','#1a2650','#26365f','#38486e','#55607c'],sun:'#f4f0d8',stars:1,cloud:['#1d2747','#141c38'],hill:['#16314e','#10263f'],sea:1,beam:1,rough:['#1f4238','#1a3a31','#28463f'],fair:['#5cab50','#509e46','#5d9060','#548657'],trees:[4,7],gap:1.3},
+ {n:'Red Canyon',w:482,fmt:'long',t:'Dry, fast and boxed in by cliffs.',half:27,run:1.12,air:.95,wind:[-5,8,5],sky:['#3a6ea8','#5f8cba','#8caec6','#bcc8c0','#e6cfa6','#f6bd84','#f89a68'],cloud:['#ffe6cc','#e0a888'],hill:['#b8553a','#8c3a2c'],peak:1.7,mesa:1,rough:['#c0623c','#b35734','#b0705a'],fair:['#9ab84e','#8cab45','#a8b574','#9eab6b'],trees:[6,3,6],pyl:0,gap:1.2},
+ {n:'Blossom Gardens',w:404,fmt:'avg',t:'Soft turf and a swirling spring wind.',run:.92,wind:[-9,9,11],sky:['#6a9fd0','#8ab4dc','#aac8e4','#c8d8e8','#e4dcea','#f4dce6','#fbe2e0'],cloud:['#ffffff','#e6cfe0'],hill:['#9a8fb8','#6f7a98'],peak:1.6,rough:['#6aa860','#5f9c56','#7fa87a'],trees:[10,10,1],pyl:0,gap:.6},
+ {n:'Monsoon Falls',w:381,fmt:'avg',t:'Storm country: heavy air, wild wind.',air:1.06,run:.88,wind:[-15,8,14],sky:['#1f2e38','#2c3f48','#3c5258','#506868','#6a7f78','#889688','#a4ab96'],sun:null,rain:1,cloud:['#4c6068','#25343c'],hill:['#35584e','#1f3f38'],peak:1.6,rough:['#1d5638','#184b30','#335f4a'],fair:['#4fa04a','#449240','#5b9360','#528857'],trees:[9,12,4],pyl:0,gap:.5},
+ {n:'Aurora Fjord',w:459,fmt:'long',t:'Frozen solid under the northern lights.',air:1.03,run:1.2,half:26,wind:[-8,8,8],sky:['#050a20','#081230','#0c1c40','#122a50','#1b3c60','#2a5470','#447486'],sun:null,stars:1,aurora:1,cloud:['#12264a','#0c1a38'],hill:['#5a7a9c','#34506e'],peak:2,rough:['#a8c4dc','#9ab8d2','#88a4be'],fair:['#4f9a94','#458c88','#558a8e','#4c7f84'],trees:[5],gap:1},
+ {n:'Midnight Dunes',w:409,fmt:'avg',t:'Desert night, hard sand, shifting wind.',run:1.12,half:28,wind:[-12,12,11],sky:['#070b1f','#0b1130','#111a40','#1a2650','#26365f','#38486e','#55607c'],sun:'#ffe9b0',stars:1,cloud:['#1d2747','#141c38'],hill:['#4a3a58','#2c2440'],peak:.9,beam:1,rough:['#6a5468','#5f4a5e','#5a4a60'],fair:['#7a9a50','#6e8d47','#72885a','#687d52'],trees:[3,7,6],gap:1.5}
 ].map(v=>({...PARK,...v}));
-const TIERS=[['Regional Tour',1500],['National Tour',3000],['World Tour',5000],['World Final',10000]],PRIZE=[1,.6,.4,.2,.1,.1,0,0];
-const FOES=['Duke Hollis','Mina Kowal','Rhys Carrow','Tank Obi','Freya Lund','Bo Whitlock','Cass Duarte','Marcus Vale','Tomo Ishii','Nils Berg','Big Al Tandy','Jonny Slade'];
+/* five leagues of four venues. x is what a win pays. e lifts the best rival above a typical score for that standard, g is the gap down to the next rival, both in yards */
+const LG=[
+ {n:'Regional',x:1500,e:4,g:8,v:[0,1,10,2]},
+ {n:'National',x:2500,e:6,g:8,v:[4,3,11,5]},
+ {n:'Continental',x:3500,e:7,g:7,v:[12,13,14,6]},
+ {n:'World',x:5000,e:8,g:7,v:[7,15,16,8]},
+ {n:'Champions',x:7500,e:9,g:6,v:[17,18,19,9]}];
+const PRIZE=[1,.6,.4,.2,.1,.1,0,0],PTS=[10,8,6,5,4,3,2,1],UP=2;
+const FOES=['Duke Hollis','Mina Kowal','Rhys Carrow','Tank Obi','Freya Lund','Bo Whitlock','Cass Duarte','Marcus Vale','Tomo Ishii','Nils Berg','Big Al Tandy','Jonny Slade','Priya Nair','Ivor Quill','Lena Brandt','Otis Marlow','Suki Tan','Dai Morgan','Hugo Ferrante','Zara Whitcombe','Viktor Stahl'];
 const CROWDC=['#fbfcf7','#c8202b','#ffd23e','#3c78c8','#f08a4b','#7cc3a4','#e7a3b8'];
 const STAND=sprite(64,30,g=>{g.fillStyle='#0e2a19';g.fillRect(0,0,64,30);g.fillStyle='#c8202b';g.fillRect(0,0,64,4);g.fillStyle='#fbfcf7';for(let x=0;x<64;x+=8)g.fillRect(x,0,4,4);
   for(let r=0;r<5;r++)for(let i=0;i<15;i++){const x=2+i*4+(r%2)*2,y=6+r*5,h=hash(r*31+i);g.fillStyle=['#f0c39a','#8d5a3c','#d99b6c'][h*3|0];g.fillRect(x,y,2,2);g.fillStyle=CROWDC[hash(r+i*7)*7|0];g.fillRect(x-(h>.6?1:0),y+2,3,2)}});
@@ -201,10 +226,11 @@ function makeSky(){const V=G.V;SKY=sprite(SW,HOR+1,g=>{const p=V.sky;
   for(let y=0;y<=HOR;y++){const t=(y/HOR)**1.25*(p.length-1),i=Math.min(p.length-2,t|0),f=t-i;g.fillStyle=p[i];g.fillRect(0,y,SW,1);g.fillStyle=p[i+1];
     for(let x=0;x<SW;x++){const b=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]][y&3][x&3]/16;if(f>b+.03)g.fillRect(x,y,1,1)}}
   if(V.stars)for(let i=0;i<70;i++){g.fillStyle=i%4?'#aeb8dc':'#ffffff';g.fillRect(hash(i+3)*SW|0,hash(i+77)*HOR*.7|0,1,1)}
+  if(V.aurora)for(let x=0;x<SW;x++)for(const[o,a,col]of[[0,.36,'#46f0a8'],[2,.25,'#5ad0ff'],[4,.48,'#a070ff']]){const y=HOR*(a+.09*Math.sin(x*.045+o)+.04*Math.sin(x*.13+o*2)),h=HOR*(.13+.09*Math.sin(x*.09+o*3));for(let j=0;j<h;j++)if(((x*7+j*3)&7)/8<.85*(1-j/h)){g.globalAlpha=.55*(1-j/h);g.fillStyle=col;g.fillRect(x,y-j|0,1,1)}}g.globalAlpha=1;
   if(V.sun)blob(g,SW*.72|0,V.stars?HOR*.4|0:HOR-13,V.stars?8:12,V.sun);
   for(let k=0;k<6;k++){const x=hash(k+2)*SW|0,y=HOR*(.42+hash(k+9)*.42)|0,w=14+hash(k)*26|0;g.fillStyle=V.cloud[0];g.fillRect(x-w/2,y,w,2);g.fillRect(x-w/3,y-2,w*.6|0,2);g.fillStyle=V.cloud[1];g.fillRect(x-w/2+3,y+2,w-6,1)}
   if(V.city)for(let k=0;k<Math.ceil(SW/9);k++){const h=12+hash(k*3)*30|0,x=k*9,w=7+hash(k)*4|0;g.fillStyle=k%2?V.hill[0]:V.hill[1];g.fillRect(x,HOR-h,w,h+1);for(let a=0;a<h/3;a++)for(let q=0;q<w/3;q++)if(hash(k*31+a*7+q)>.55){g.fillStyle=hash(a+q+k)>.3?'#ffd98a':'#9fd0ff';g.fillRect(x+1+q*3,HOR-h+2+a*3,1,1)}}
-  else for(let x=0;x<SW;x++){const e=V.peak||1,saw=e>1?Math.abs((x*.03+.3)%2-1)*9*e+Math.abs((x*.071)%2-1)*4*e:0,h=V.sea?4:Math.max(1,(6+5*Math.sin(x*.035)+3*Math.sin(x*.11+1))*Math.min(e,1)+saw)|0;g.fillStyle=V.hill[0];g.fillRect(x,HOR-h,1,h+1);if(e>1.4&&h>13&&V.hill[0]>'#5'){g.fillStyle='#f6fafc';g.fillRect(x,HOR-h,1,(h-11)*.6|0)}
+  else for(let x=0;x<SW;x++){const e=V.peak||1,saw=e>1?Math.abs((x*.03+.3)%2-1)*9*e+Math.abs((x*.071)%2-1)*4*e:0,ms=V.mesa?[9,24,24,13,28,28,17,6][(x/11|0)%8]:0,h=ms||V.sea?ms||4:Math.max(1,(6+5*Math.sin(x*.035)+3*Math.sin(x*.11+1))*Math.min(e,1)+saw)|0;g.fillStyle=V.hill[0];g.fillRect(x,HOR-h,1,h+1);if(e>1.4&&h>13&&V.hill[0]>'#5'&&!V.mesa){g.fillStyle='#f6fafc';g.fillRect(x,HOR-h,1,(h-11)*.6|0)}
     const h2=V.sea?2:3+2.5*Math.sin(x*.06+2)+hash(x)*2|0;g.fillStyle=V.hill[1];g.fillRect(x,HOR-h2,1,h2+1)}})}
 
 /* ---------- game state ---------- */
@@ -235,29 +261,39 @@ function hud(){const L=longest(),n=G.balls.length,av=G.fmt==='avg',e=G.ev;G.line
   $('signB').textContent=t;
   const w=Math.round(Math.hypot(G.wind.along,G.wind.cross));$('wind').setAttribute('aria-label',windText());$('windN').textContent=w;$('windA').style.display=w?'':'none';$('windO').style.display=w?'none':'';$('windA').setAttribute('transform',`rotate(${Math.round(Math.atan2(G.wind.cross,G.wind.along)*180/Math.PI)} 15 17)`);$('windA').style.color=G.wind.along>2?'#a5e06a':G.wind.along<-2?'#ff9a8c':'#fff';
   $('tiles').innerHTML=Array.from({length:T.BALLS},(_,i)=>{const b=G.balls[i];return b?`<i class="${b.in?(b.d===L&&!av?'best':'done'):'out'}">${b.in?b.d:av?'0':'Out'}</i>`:`<i class="${i===n?'now':''}"></i>`}).join('')}
-function menu(){keepSet(false);G.ph='menu';G.ev=null;G.balls=[];G.line=0;G.V=STOPS[Math.min(trn.open,9)];makeSky();G.b=null;G.trail=[];G.fx=[];G.pads=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('menu').hidden=false;$('hud').hidden=true;$('how').hidden=played();$('calRow').hidden=$('how').hidden;menuText()}
+function menu(){const e=G.ev;if(e&&e.t==='tour'&&G.balls.length&&G.balls.length<T.BALLS&&trn.s[e.lv]){trn.s[e.lv].m=setNow();save()} // a league round waits where it was left
+  keepSet(false);G.ph='menu';G.ev=null;G.balls=[];G.line=0;G.V=STOPS[LG[trn.at].v[season(trn.at).i]];makeSky();G.b=null;G.trail=[];G.fx=[];G.pads=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('menu').hidden=false;$('hud').hidden=true;$('how').hidden=played();$('calRow').hidden=$('how').hidden;menuText()}
 const cost=k=>T.COST+T.COSTUP*SK[k],played=()=>pts>0||dn>0||Object.values(SK).some(Boolean)||Object.values(best).some(Boolean);
 /* ---------- tour ---------- */
 const ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
-function rivals(i){const v=STOPS[i],av=v.fmt==='avg';return Array.from({length:7},(_,k)=>{const want=v.w-v.g*k+gauss()*v.g*1.1;let b;
+const foe=(l,k)=>FOES[(l*4+k)%FOES.length],season=l=>trn.s[l]||(trn.s[l]={i:0,p:Array(8).fill(0),f:[],m:null});
+/* seven rivals in order of strength, the same all season. id is the venue, l the league */
+function rivals(id,l){const v=STOPS[id],L=LG[l],av=v.fmt==='avg';return Array.from({length:7},(_,k)=>{const want=v.w+L.e-L.g*k+gauss()*13;let b;
   if(av){const out=Math.random()<.22?1:0,each=want*6/(6-out);b=Array.from({length:6},(_,j)=>j<out?0:Math.round(each+rnd(-14,14)))}
   else{b=Array.from({length:6},()=>Math.random()<.34?0:Math.round(want-6-Math.abs(gauss())*32));b[0]=Math.round(want)}
-  for(let j=5;j>0;j--){const q=Math.random()*(j+1)|0;[b[j],b[q]]=[b[q],b[j]]}return{n:FOES[(v.tier*3+k+(k>3?i%3:0))%FOES.length],b}})}
+  for(let j=5;j>0;j--){const q=Math.random()*(j+1)|0;[b[j],b[q]]=[b[q],b[j]]}return{n:foe(l,k),b}})}
+/* the league table: level on points goes to you, then the stronger rival */
+const ladder=(l,p=season(l).p)=>p.map((s,i)=>({n:i?foe(l,i-1):'You',me:i?0:1,s,i})).sort((a,b)=>b.s-a.s||a.i-b.i);
 /* standings after the balls hit so far; level scores go to you */
 function table(){const n=G.balls.length,av=G.fmt==='avg',sc=b=>av?Math.round(b.reduce((x,y)=>x+y,0)/Math.max(1,b.length)):Math.max(0,...b);
-  return[{n:'You',me:1,s:av?average():longest()},...G.ev.riv.map(x=>({n:x.n,s:sc(x.b.slice(0,n))}))].sort((a,b)=>b.s-a.s||(b.me||0)-(a.me||0))}
+  return[{n:'You',me:1,s:av?average():longest()},...G.ev.riv.map((x,i)=>({n:x.n,i:i+1,s:sc(x.b.slice(0,n))}))].sort((a,b)=>b.s-a.s||(b.me||0)-(a.me||0))}
 /* the gold line across the grid: the distance to beat right now */
 function beat(){const e=G.ev,m=longest();if(!e)return Math.max(m,best[bk()]);if(e.t==='day')return Math.max(m,dy[e.k].b,G.dare&&G.dare.key===e.key?G.dare.L:0);return G.balls.length?table()[0].s:0}
-const playStop=i=>newSet('pure',null,{t:'tour',i,riv:rivals(i)});
+const playLeague=l=>{const q=season(l),id=LG[l].v[q.i],m=q.m;trn.at=l;if(m&&m.ev.i===id&&m.ev.lv===l&&m.balls.length<T.BALLS){newSet('pure',m);keepSet(true)}else{q.m=null;newSet('pure',null,{t:'tour',i:id,lv:l,riv:rivals(id,l)})}save()};
 function sheetOf(h){$('skills').innerHTML=h+'<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>';$('sheet').hidden=false;$('sheet').scrollTop=0;$('skDone').onclick=shut}
-function tourSheet(){sheetOf(`<h2>Tour</h2><p>Seven rivals, six balls each, played in Pure with your own kit. <strong>Finish in the top three to open the next stop.</strong> Replay any stop for more prize points.</p>`+
-  TIERS.map(([name,pr],t)=>`<h3>${name}</h3><p style="margin:0 0 6px">Win: ${yd(pr)} points</p>`+STOPS.map((v,i)=>v.tier!==t?'':`<div class="stop"><div><b>${i+1}. ${v.n}</b><span>${v.fmt==='avg'?'Average':'Longest'}. ${v.t}</span>${trn.pl[i]?`<span class="n">Best finish: ${ord(trn.pl[i])}</span>`:''}</div><button data-i="${i}" class="${trn.pl[i]&&trn.pl[i]<4?'use':''}" ${i>trn.open?'disabled':''}>${i>trn.open?'Locked':trn.pl[i]?'Replay':'Play'}</button></div>`).join('')).join(''));
-  $('skills').querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{ac();playStop(+e.dataset.i)});const n=$('skills').querySelector(`[data-i="${trn.open}"]`);if(n&&trn.open>3)n.scrollIntoView({block:'center'})}
+function tourSheet(){const l=trn.at,q=season(l),L=LG[l],lt=ladder(l),nx=STOPS[L.v[q.i]];
+  sheetOf(`<h2>${L.n} League</h2><div class="lgs" role="radiogroup" aria-label="League">${LG.map((x,i)=>`<button role="radio" data-l="${i}" aria-checked="${i===l}" ${i>trn.lv?'disabled':''}>${i+1}. ${x.n}</button>`).join('')}</div>
+   <button class="mode red" id="lgPlay"><b>${q.m?'Continue':'Play'} <em>${nx.n}</em></b><span>${q.m?'Ball '+(q.m.balls.length+1)+' of 6':'Venue '+(q.i+1)+' of 4'}. ${nx.fmt==='avg'?'Average':'Longest'}. ${nx.t}</span></button>
+   <p style="margin:10px 0 0">Four venues make a season, with your own kit. ${l<4?`<strong>The top two go up to the ${LG[l+1].n} League${l<trn.lv?', which you have already reached':''}.</strong>`:'<strong>Finish top to be champion of the world.</strong>'} A venue win pays ${yd(L.x)} points.</p>
+   <h3>${q.i?'Table after '+q.i+' of 4':'New season'}</h3><table class="lb">${lt.map((x,i)=>`<tr class="${x.me?'me':i<UP?'up':''}"><td>${q.i?i+1:''}</td><td>${x.n}</td><td>${x.s}</td></tr>`).join('')}</table>
+   <h3>Venues</h3>${L.v.map((id,i)=>{const v=STOPS[id];return`<div class="stop solo"><div><b>${v.n}</b><span>${v.fmt==='avg'?'Average':'Longest'}. ${v.t}</span></div><i>${i<q.i?ord(q.f[i]||8):i===q.i?'Next':''}</i></div>`}).join('')}
+   ${trn.w[l]?`<p style="margin-top:10px">Your best season here: <strong>${ord(trn.w[l])}</strong>.</p>`:''}`);
+  $('lgPlay').onclick=()=>{ac();playLeague(l)};$('skills').querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{trn.at=+e.dataset.l;save();tourSheet()})}
 
 /* ---------- daily: same venue, wind and kit for everyone, three tries at each ---------- */
 const dayKey=()=>{const d=new Date();return''+(d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate())};
-function daily(key){let h=+key;const q=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};q();const v=STOPS[q()*STOPS.length|0];return{v,L:windAt(v,q),A:windAt(v,q)}}
+function daily(key){let h=+key;const q=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};q();const v=STOPS[q()*(+key<20270101?10:STOPS.length)|0];return{v,L:windAt(v,q),A:windAt(v,q)}}
 function today(){const k=dayKey();if(dy.key!==k)dy={key:k,L:{b:0,t:0},A:{b:0,t:0}};return dy}
 const dayName=k=>new Date(+k.slice(0,4),k.slice(4,6)-1,+k.slice(6)).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
 const HOME='https://lester-dotcom.github.io/long-drive/';
@@ -306,7 +342,7 @@ function menuText(){const a=fmt==='avg',own=kit==='own',x=(a?'Avg':'')+(own?'Own
   $('fmtL').setAttribute('aria-checked',!a);$('fmtA').setAttribute('aria-checked',a);$('kitS').setAttribute('aria-checked',!own);$('kitO').setAttribute('aria-checked',own);
   const old=played();$('kitRow').hidden=!old;if(!old)$('how').hidden=$('calRow').hidden=false;$('skBtn').className=canBuy()?'dot':'';
   $('sndBtn').textContent=sound?'Sound on':'Sound off';$('sndBtn').setAttribute('aria-pressed',sound);
-  const v=STOPS[trn.open],champ=trn.pl[9]&&trn.pl[9]<4;$('tourE').textContent=TIERS[v.tier][0];$('tourS').textContent=champ?'Every stop open. Replay for wins and points.':'Stop '+(trn.open+1)+' of 10: '+v.n;
+  const l=trn.at,q=season(l);$('tourE').textContent=LG[l].n+' League';$('tourS').textContent='Venue '+(q.i+1)+' of 4: '+STOPS[LG[l].v[q.i]].n+(q.i?', you are '+ord(ladder(l).findIndex(x=>x.me)+1):'');
   const d=today();$('dayE').textContent=daily(d.key).v.n;$('dayS').textContent='Drive '+(d.L.b||(d.L.t?'0':'to play'))+', average '+(d.A.b||(d.A.t?'0':'to play'))}
 const SKT=[['s','Speed',n=>'+'+Math.round(n*T.SPEEDUP*1000)/10+'% speed from every load'],['t','Timing',n=>'Targets '+Math.round(n*T.TIMEUP*100)+'% bigger'],['c','Control',n=>'Misses curve '+Math.round(n*T.CTRLUP*100)+'% less']];
 const top=k=>Math.max(best[k],best[k+'Own']),AW=[];
@@ -327,13 +363,13 @@ AW.push(...[['six','Six from six','All six in the grid in the Average format',()
   ['car1','10,000 yards','Earn 10,000 points in all',()=>car>=1e4],['car2','50,000 yards','Earn 50,000 points in all',()=>car>=5e4],['car3','100,000 yards','Earn 100,000 points in all',()=>car>=1e5],
   ['skill','Fully trained','Take one skill to level 10',()=>Object.values(SK).some(v=>v>=T.TOP)],['bag','Full bag','Own every driver',()=>owned.length>=DRV.length]].map(a=>['Special',...a]));
 const wins=()=>Object.values(trn.pl).filter(v=>v===1).length;
-AW.push(...[['t1','First win','Win any tour stop',()=>wins()>0],['t2','National call-up','Open the National Tour',()=>trn.open>=3],['t3','World class','Open the World Tour',()=>trn.open>=6],['t4','Finalist','Open the World Final',()=>trn.open>=9],['t5','World champion','Win the World Final',()=>trn.pl[9]===1],['t6','Clean sweep','Win all ten stops',()=>wins()>=10],
+AW.push(...[['t1','First win','Win at any tour venue',()=>wins()>0],['t7','League title','Finish top of any league',()=>Object.values(trn.w).includes(1)],['t2','National call-up','Reach the National League',()=>trn.lv>=1],['t8','On the road','Reach the Continental League',()=>trn.lv>=2],['t3','World class','Reach the World League',()=>trn.lv>=3],['t4','Among champions','Reach the Champions League',()=>trn.lv>=4],['t5','World champion','Finish top of the Champions League',()=>trn.w[4]===1],['t9','Unbeaten','Win all four venues in a season',()=>G.swept],['t6','Clean sweep','Win at all twenty venues',()=>wins()>=20],
   ['d1','Daily double','Set a daily drive and a daily average on the same day',()=>dy.L.b>0&&dy.A.b>0],['d2','Regular','Play the daily on 7 days',()=>dn>=7],['d3','Part of the furniture','Play the daily on 30 days',()=>dn>=30]].map(a=>['Tour and daily',...a]));
 function award(){const got=AW.filter(a=>!AWD[a[1]]&&a[4]());got.forEach(a=>AWD[a[1]]=1);if(got.length)save();return got.map(a=>a[2])}
 const yd=n=>n.toLocaleString('en-GB');
 function records(){const n=AW.filter(a=>AWD[a[1]]).length,cell=v=>v?`<td>${yd(v)}</td>`:'<td class="no">None yet</td>';
   let h=`<h2>Records</h2><div class="fmt f3" role="radiogroup" aria-label="Section" style="margin-top:10px">${[['best','Bests'],['aw','Awards'],['move','Move']].map(a=>`<button role="radio" data-t="${a[0]}" aria-checked="${rtab===a[0]}">${a[1]}</button>`).join('')}</div>`;
-  if(rtab==='best')h+=[['pure','Pure'],['arcade','Arcade']].map(([m,M])=>`<table class="rec"><thead><tr><th><b style="font-size:26px;color:var(--ink)">${M}</b></th><th>Standard kit</th><th>My kit</th></tr></thead><tbody>${[['','Longest'],['Avg','Average'],['Tot','Average total']].map(([k,l])=>`<tr><td>${l}</td>${cell(best[m+k])}${cell(best[m+k+'Own'])}</tr>`).join('')}</tbody></table>`).join('')+`<table class="rec"><thead><tr><th><b style="font-size:26px;color:var(--ink)">Daily and tour</b></th><th></th></tr></thead><tbody><tr><td>Best daily drive</td>${cell(best.dayL)}</tr><tr><td>Best daily average</td>${cell(best.dayA)}</tr><tr><td>Tour stops won</td><td>${wins()} of 10</td></tr></tbody></table><p style="margin-top:8px">Distances in yards. Average total adds up all six balls in the Average format. Points earned in all: <strong>${yd(car)}</strong>.</p>`;
+  if(rtab==='best')h+=[['pure','Pure'],['arcade','Arcade']].map(([m,M])=>`<table class="rec"><thead><tr><th><b style="font-size:26px;color:var(--ink)">${M}</b></th><th>Standard kit</th><th>My kit</th></tr></thead><tbody>${[['','Longest'],['Avg','Average'],['Tot','Average total']].map(([k,l])=>`<tr><td>${l}</td>${cell(best[m+k])}${cell(best[m+k+'Own'])}</tr>`).join('')}</tbody></table>`).join('')+`<table class="rec"><thead><tr><th><b style="font-size:26px;color:var(--ink)">Daily and tour</b></th><th></th></tr></thead><tbody><tr><td>Best daily drive</td>${cell(best.dayL)}</tr><tr><td>Best daily average</td>${cell(best.dayA)}</tr><tr><td>Tour venues won</td><td>${wins()} of 20</td></tr></tbody></table><p style="margin-top:8px">Distances in yards. Average total adds up all six balls in the Average format. Points earned in all: <strong>${yd(car)}</strong>.</p>`;
   else if(rtab==='aw')h+=`<p><strong>${n} of ${AW.length} won.</strong> Either kit counts.</p>`+['Pure','Arcade','Tour and daily','Special'].map(g=>`<h3>${g}</h3>`+AW.filter(a=>a[0]===g).map(a=>`<div class="aw ${AWD[a[1]]?'got':''}"><i></i><div><b>${a[2]}</b><span>${AWD[a[1]]?'Won. ':''}${a[3]}</span></div></div>`).join('')).join('');
   else h+=`<p>Scores are saved on this device, for this address only. To move them, copy this code and paste it into Long Drive in the other place.</p><textarea id="codeOut" readonly aria-label="Your progress code">LD1.${btoa(JSON.stringify(pack()))}</textarea><button class="quiet" id="copyBtn">Copy my code</button><h3>Bring progress here</h3><textarea id="codeIn" aria-label="Paste a progress code" placeholder="Paste a code here"></textarea><button class="quiet" id="loadBtn">Add this progress</button><p id="codeMsg" role="status" style="font-weight:700;min-height:20px"></p>`;
   $('skills').innerHTML=h+'<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>';$('sheet').hidden=false;
@@ -419,7 +455,10 @@ function rest(){const b=G.b,inn=Math.abs(b.x)<=G.V.half,d=Math.max(0,Math.round(
   const L=longest(),n=G.balls.length,last=n>=T.BALLS,avg=G.fmt==='avg',S=avg?average():L,total=G.balls.reduce((a,b)=>a+(b.in?b.d:0),0);
   if(!e){if((last||!avg)&&S>best[bk()]){best[bk()]=S;G.rec=true}const tk=G.mode+'Tot'+(G.own?'Own':'');if(last&&avg&&total>best[tk])best[tk]=total}
   if(day){const x=e.key===dy.key?dy[e.k]:{b:0,t:0};if(n===1){if(!dy.L.t&&!dy.A.t)dn++;x.t++}if((last||!avg)&&S>x.b){x.b=S;G.rec=true;queue(e.k+e.key,S)}const bk='day'+e.k;if((last||!avg)&&S>best[bk])best[bk]=S}
-  let tb,place,prize=0,opened=false;if(tour){tb=table();place=tb.findIndex(x=>x.me)+1;if(last){prize=S?Math.round(TIERS[G.V.tier][1]*PRIZE[place-1]):0;pts+=prize;car+=prize;trn.pl[e.i]=Math.min(trn.pl[e.i]||9,place);if(place<=3&&S&&e.i===trn.open&&e.i<9){trn.open++;opened=true}}}
+  let tb,place,prize=0,q,lt,pos,up=false,pay=0;if(tour){tb=table();place=tb.findIndex(x=>x.me)+1;if(last){const l=e.lv,L=LG[l];q=season(l);prize=S?Math.round(L.x*PRIZE[place-1]):0;trn.pl[e.i]=Math.min(trn.pl[e.i]||9,place);
+    tb.forEach((x,i)=>q.p[x.me?0:x.i]+=PTS[i]);q.f[q.i]=place;q.i++;q.m=null;lt=ladder(l,q.p);pos=lt.findIndex(x=>x.me)+1;
+    if(q.i>3){pay=pos===1?L.x*2:pos===2?L.x:0;G.swept=q.f.every(x=>x===1);trn.w[l]=Math.min(trn.w[l]||9,pos);if(pos<=UP&&l===trn.lv&&l<4){trn.lv++;trn.at=l+1;up=true}trn.s[l]=null;delete trn.s[l]}
+    pts+=prize+pay;car+=prize+pay}}
   save();keepSet(!last);const won=award(),rec=last&&G.rec,good=inn&&(avg||d>was);hud();
   const wide=Math.round(Math.abs(b.x)-G.V.half)||1,side=b.x<0?'left':'right';
   let h=inn?d+' yards'+(avg?', in the grid':d>was?(was?', new longest':', in the grid'):''):'Out '+side+' by '+wide+(wide===1?' yard':' yards'),p,btn;
@@ -428,9 +467,10 @@ function rest(){const b=G.b,inn=Math.abs(b.x)<=G.V.half,d=Math.max(0,Math.round(
     else if(avg)p+=' Average so far: '+S+'.';else if(!L)p+=n===5?' Last ball and nothing in the grid yet.':' Nothing in the grid yet.';else if(d<=was||!inn)p+=' '+L+' is still your longest.';
     p=`<p>${p}</p>`;btn=`<button class="go" id="nextBtn">${n===T.BALLS-1?'Last ball':'Next ball'}</button>`}
   else{const li=G.balls.filter(b=>b.in).length,tail='Last ball: '+(inn?d+' yards':'out '+side)+'. '+(avg?yd(total)+' yards in all, ':'')+li+' of 6 in the grid.';h=!L?'No ball in the grid':avg?'Average: '+S+' yards':'Your longest: '+L+' yards';
-    if(tour){h=place===1?(e.i===9?'World champion!':'You win at '+G.V.n+'!'):'You finished '+ord(place);
-      p=`<p>${tail} ${prize?yd(prize)+' prize points, plus '+yd(G.earned)+' for yards.':yd(G.earned)+' points for yards.'}${opened?` <strong style="color:var(--red)">Next stop open: ${STOPS[trn.open].n}.</strong>`:place>3&&e.i===trn.open?' <strong>Top three opens the next stop.</strong>':''}</p><table class="lb">${tb.map((x,i)=>`<tr class="${x.me?'me':''}"><td>${i+1}</td><td>${x.n}</td><td>${x.s||'No ball in'}</td></tr>`).join('')}</table>`;
-      btn=`<button class="go" id="nextBtn">${opened?'Go to '+STOPS[trn.open].n:'Play it again'}</button><div class="two"><button id="tourBtn2">Tour</button><button id="skBtn2">My kit</button><button id="menuBtn">Menu</button></div>`}
+    if(tour){const over=q.i>3,nm=LG[e.lv].n,row=(x,i,a)=>`<tr class="${x.me?'me':over&&i<UP?'up':''}"><td>${i+1}</td><td>${x.n}</td><td>${x.s||(over?0:'No ball in')}</td>${a}</tr>`;
+      h=!over?(place===1?'You win at '+G.V.n+'!':'You finished '+ord(place)):e.lv===4&&pos===1?'World champion!':up?'Promoted!':pos===1?'League champion!':'Season over: '+ord(pos);
+      p=`<p>${over?'You were '+ord(place)+' at '+G.V.n+'. ':''}${tail} ${yd(prize+pay+G.earned)} points earned.${over?(up?` <strong style="color:var(--red)">You go up to the ${LG[e.lv+1].n} League.</strong>`:pos>UP&&e.lv<4&&e.lv===trn.lv?' <strong>The top two go up.</strong>':''):` <strong>League: ${ord(pos)} after ${q.i} of 4.</strong>`}</p><table class="lb">${over?lt.map((x,i)=>row(x,i,'')).join(''):tb.map((x,i)=>row(x,i,`<td class="pt">+${PTS[i]}</td>`)).join('')}</table>`;
+      btn=`<button class="go" id="nextBtn">${over?(up?'Next: '+STOPS[LG[e.lv+1].v[0]].n:'Play another season'):'Next: '+STOPS[LG[e.lv].v[q.i]].n}</button><div class="two"><button id="tourBtn2">${over?'Tour':'Table'}</button><button id="skBtn2">My kit</button><button id="menuBtn">Menu</button></div>`}
     else if(day){const left=3-dy[e.k].t;p=`<p>${rec?'Your best today. ':dy[e.k].b?'Your best today is '+dy[e.k].b+'. ':''}${tail} ${left?left+(left===1?' try':' tries')+' left.':'That was your last try.'} <strong id="lbPos"></strong></p>`;
       btn=(dy[e.k].b?'<button class="go" id="shareBtn">Share today\u2019s scores</button>':'')+`<div class="two"><button id="nextBtn">${left?'Try again':'Daily'}</button>${LB&&left?'<button id="boardBtn">Board</button>':''}<button id="menuBtn">Menu</button></div>`}
     else{p=`<p>${rec?'New personal best! ':''}${tail}${G.earned?' '+yd(G.earned)+' points earned.':''}${!rec&&best[bk()]?' Best ever: '+best[bk()]+'.':''}</p>`;btn=`<button class="go" id="nextBtn">Hit six more</button><div class="two"><button id="skBtn2">My kit</button><button id="swapBtn">Try ${G.mode==='pure'?'Arcade':'Pure'}</button><button id="menuBtn">Menu</button></div>`}}
@@ -438,19 +478,20 @@ function rest(){const b=G.b,inn=Math.abs(b.x)<=G.V.half,d=Math.max(0,Math.round(
   const el=$('result');el.innerHTML=`<h2 class="${good||rec||place===1?'in':''}">${h}</h2>${p}${btn}`;
   el.hidden=false;$('live').hidden=true;G.msg=null;
   const on=(id,f)=>{if($(id))$(id).onclick=ev=>{if(performance.now()-G.restT>350)f(ev)}};
-  on('nextBtn',()=>!last?readyBall():tour?playStop(opened?trn.open:e.i):day?(dy[e.k].t<3&&dy.key===dayKey()?newSet('pure',null,{t:'day',k:e.k,key:dy.key}):(menu(),daySheet())):newSet(G.mode));
+  on('nextBtn',()=>!last?readyBall():tour?playLeague(trn.at):day?(dy[e.k].t<3&&dy.key===dayKey()?newSet('pure',null,{t:'day',k:e.k,key:dy.key}):(menu(),daySheet())):newSet(G.mode));
   on('skBtn2',skills);on('swapBtn',()=>newSet(G.mode==='pure'?'arcade':'pure'));on('menuBtn',menu);on('tourBtn2',()=>{menu();tourSheet()});on('boardBtn',()=>{lbv.k=e.k;menu();daySheet();$('lb').scrollIntoView()});if(day){lbv.k=e.k;if(last)standing(e.k);else flush()}on('shareBtn',ev=>shareDay(ev.currentTarget||$('shareBtn')));
   if(last&&tour&&place<=3)cheer(2-place*.3);else if(good)cheer(rec?1.4:.8);else if(!inn)tone(300,.5,.2,'sawtooth',.5)}
 
 /* ---------- drawing: low resolution scene ---------- */
 const pj=(x,y,z)=>{const d=z-cam.z;if(d<1)return null;const k=F/d;return{x:SW/2+(x-cam.x)*k,y:HOR+(cam.y-y)*k,k,d}};
-function ground(){const V=G.V;
+function ground(){const V=G.V,N=V.neon;
   for(let y=HOR+1;y<SH;y++){const d=F*cam.y/(y-HOR),z=cam.z+d,k=F/d,b=Math.floor(z/10)&1,far=clamp((d-120)/420,0,1),l=SW/2+(-G.V.half-cam.x)*k,r=SW/2+(G.V.half-cam.x)*k;
     c.fillStyle=far>.55?V.rough[2]:V.rough[1-b];c.fillRect(0,y,SW,1);
     c.fillStyle=V.fair[(far>.55?2:0)+1-b];c.fillRect(Math.round(l),y,Math.round(r)-Math.round(l),1);
-    const w=Math.max(1,Math.round(.9*k));c.fillStyle='#fbfcf7';c.fillRect(Math.round(l)-(w>>1),y,w,1);c.fillRect(Math.round(r)-(w>>1),y,w,1)}
+    if(V.beam){const a=.16*Math.max(0,Math.cos((z-12)*.0628));if(a>.02){c.globalAlpha=a;c.fillStyle='#fff6c9';c.fillRect(0,y,SW,1);c.globalAlpha=1}}
+    const w=Math.max(1,Math.round(.9*k));if(N){c.globalAlpha=.3;c.fillStyle='#ff3fd0';const q=w*4+2;c.fillRect(Math.round(l)-(q>>1),y,q,1);c.fillRect(Math.round(r)-(q>>1),y,q,1);c.globalAlpha=1}c.fillStyle=N?'#ff3fd0':'#fbfcf7';c.fillRect(Math.round(l)-(w>>1),y,w,1);c.fillRect(Math.round(r)-(w>>1),y,w,1)}
   const z0=Math.max(50,Math.ceil((cam.z+2)/50)*50);
-  for(let z=z0+350;z>=z0;z-=50){const a=pj(-G.V.half,0,z+.5),b=pj(G.V.half,0,z-.5);if(!a||!b)continue;c.fillStyle='#fbfcf7';c.fillRect(a.x|0,a.y|0,(b.x-a.x)|0,Math.max(1,(b.y-a.y)|0));
+  for(let z=z0+350;z>=z0;z-=50){const a=pj(-G.V.half,0,z+.5),b=pj(G.V.half,0,z-.5);if(!a||!b)continue;if(N){c.globalAlpha=.25;c.fillStyle='#2ff3ff';c.fillRect(a.x|0,(a.y|0)-2,(b.x-a.x)|0,Math.max(1,(b.y-a.y)|0)+4);c.globalAlpha=1}c.fillStyle=N?'#2ff3ff':'#fbfcf7';c.fillRect(a.x|0,a.y|0,(b.x-a.x)|0,Math.max(1,(b.y-a.y)|0));
     const s=String(z),cw=2.1,cd=3.4,x0=-(s.length*4-1)*cw/2;if(b.d>200)continue;
     for(let i=0;i<s.length;i++)for(let j=0;j<15;j++)if(FONT[s[i]][j]==='1'){const X=x0+(i*4+j%3)*cw,Z=z+3+(4-(j/3|0))*cd,p=pj(X,0,Z+cd),q=pj(X+cw,0,Z);if(p&&q){const yy=Math.round(p.y),k=(p.k+q.k)/2,xa=Math.round(SW/2+(X-cam.x)*k),xb=Math.round(SW/2+(X+cw-cam.x)*k);c.fillRect(xa,yy,Math.max(1,xb-xa),Math.max(1,Math.round(q.y)-yy))}}}
 }
@@ -464,8 +505,9 @@ function props(now){
   for(const p of G.pads)L.push([p.z,()=>{const q=pj(p.x,0,p.z);if(!q||q.d>420)return;const r=Math.max(2,6*q.k),ry=Math.max(1,pj(p.x,0,p.z-6)?(pj(p.x,0,p.z-6).y-q.y):1);
     c.globalAlpha=.3+.12*Math.sin(now/200);c.fillStyle='#ffe98a';c.fillRect(q.x-Math.max(1,r*.35)|0,q.y-26*q.k-6|0,Math.max(2,r*.7)|0,26*q.k+6|0);c.globalAlpha=1;
     for(const[m,col]of[[1,'#0e2a19'],[.85,'#ffd23e'],[.5,'#c8202b']]){c.fillStyle=col;const n=Math.max(1,Math.round(ry*m));for(let j=-n;j<=n;j++){const w=Math.round(r*m*Math.sqrt(1-(j/(n+.5))**2));c.fillRect(Math.round(q.x)-w,Math.round(q.y)+j,w*2+1,1)}}}]);
-  G.balls.forEach((b,i)=>{if(b.in&&!(G.ph==='result'&&i===G.balls.length-1))L.push([b.d,()=>{const q=pj(b.x,0,b.d);if(!q)return;const h=Math.max(5,4*q.k)|0,x=q.x|0,y=q.y|0,m=b.d===longest();c.fillStyle='#fbfcf7';c.fillRect(x,y-h,Math.max(1,q.k*.15)|0,h);c.fillStyle=m?'#c8202b':'#fbfcf7';c.fillRect(x+1,y-h,Math.max(3,h*.6)|0,Math.max(2,h*.4)|0)}])});
-  L.sort((a,b)=>b[0]-a[0]).forEach(a=>a[1]())}
+  G.balls.forEach((b,i)=>{if(b.in&&!(G.ph==='result'&&i===G.balls.length-1))L.push([b.d,()=>{const q=pj(b.x,0,b.d);if(!q)return;const h=Math.max(5,4*q.k)|0,x=q.x|0,y=q.y|0,m=b.d===longest(),N=G.V.neon;c.fillStyle=N?'#2ff3ff':'#fbfcf7';c.fillRect(x,y-h,Math.max(1,q.k*.15)|0,h);c.fillStyle=m?(N?'#ff3fd0':'#c8202b'):N?'#d8ff3a':'#fbfcf7';c.fillRect(x+1,y-h,Math.max(3,h*.6)|0,Math.max(2,h*.4)|0)}])});
+  L.sort((a,b)=>b[0]-a[0]).forEach(a=>a[1]());
+  if(G.V.rain&&!calm){c.fillStyle='#cfe0e688';for(let i=0;i<60;i++){const y=(hash(i)*SH+now*.42*(1+hash(i+9)*.4))%SH,x=(hash(i+50)*SW+y*.18)%SW;c.fillRect(x|0,y|0,1,5)}}}
 function pix(g,x0,y0,x1,y1,w,col){g.fillStyle=col;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)));for(let i=0;i<=n;i++)g.fillRect(Math.round(lerp(x0,x1,i/n)-w/2),Math.round(lerp(y0,y1,i/n)-w/2),w,w)}
 const GW=110,GH=100,gA=sprite(GW,GH,()=>{}),gB=sprite(GW,GH,()=>{}),ga=gA.getContext('2d'),gb=gB.getContext('2d');
 /* pose: k 0 address, 1 top of swing, 2 finish */
@@ -501,12 +543,13 @@ function golfer(now){
   c.drawImage(gA,Math.round(X),Math.round(Y),Math.round(GW*m),Math.round(GH*m));
 }
 function ballDraw(now){
-  if(G.ph==='swing'||G.ph==='menu'||G.ph==='cal'){const x=SW>>1;c.fillStyle='#e8a13c';c.fillRect(x-1,BALLROW+1,2,4);c.fillStyle='#12181c';c.fillRect(x-3,BALLROW-4,6,6);c.fillStyle='#fff';c.fillRect(x-2,BALLROW-3,4,4);return}
-  const b=G.b;if(!b)return;let pr=null;
-  G.trail.forEach((t,i)=>{const p=pj(t.x,t.y,t.z);if(p&&pr&&p.d>2){pix(c,pr.x,pr.y,p.x,p.y,p.d<40?2:1,t.h>1?'#ffd23e':G.trail.length-i<8?'#fff':'#ff6a5e')}pr=p&&p.d>2?p:null});
+  if(G.ph==='swing'||G.ph==='menu'||G.ph==='cal'){const x=SW>>1;c.fillStyle='#e8a13c';c.fillRect(x-1,BALLROW+1,2,4);c.fillStyle='#12181c';c.fillRect(x-3,BALLROW-4,6,6);if(G.V.neon){c.globalAlpha=.3;blob(c,x,BALLROW-1,7,'#d8ff3a');c.globalAlpha=1}c.fillStyle=G.V.neon?'#d8ff3a':'#fff';c.fillRect(x-2,BALLROW-3,4,4);return}
+  const b=G.b,N=G.V.neon;if(!b)return;let pr=null;
+  G.trail.forEach((t,i)=>{const p=pj(t.x,t.y,t.z);if(p&&pr&&p.d>2){pix(c,pr.x,pr.y,p.x,p.y,p.d<40?2:1,N?(i>>2&1?'#ff3fd0':'#2ff3ff'):t.h>1?'#ffd23e':G.trail.length-i<8?'#fff':'#ff6a5e')}pr=p&&p.d>2?p:null});
   const g=pj(b.x,0,b.z),p=pj(b.x,b.y,b.z);if(!p)return;const r=clamp(Math.round(p.k*.17),2,6);
   if(g&&g.y<SH){c.fillStyle='#0e2a1988';c.fillRect(Math.round(g.x-r),Math.round(g.y),r*2,Math.max(1,r>>1))}
-  c.fillStyle='#12181c';c.fillRect(Math.round(p.x)-r-1,Math.round(p.y)-r*2,r*2+2,r*2);c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2-1,r*2,r*2+2);c.fillStyle='#fff';c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2,r*2,r*2);c.fillStyle='#c9d3d6';c.fillRect(Math.round(p.x)-r,Math.round(p.y)-1,r*2,1)}
+  if(N){c.globalAlpha=.3;blob(c,Math.round(p.x),Math.round(p.y)-r,r*3,'#d8ff3a');c.globalAlpha=1}
+  c.fillStyle='#12181c';c.fillRect(Math.round(p.x)-r-1,Math.round(p.y)-r*2,r*2+2,r*2);c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2-1,r*2,r*2+2);c.fillStyle=N?'#d8ff3a':'#fff';c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2,r*2,r*2);c.fillStyle=N?'#8fe000':'#c9d3d6';c.fillRect(Math.round(p.x)-r,Math.round(p.y)-1,r*2,1)}
 
 /* ---------- drawing: crisp swing ring and words ---------- */
 const FN='"Barlow Condensed",Barlow,sans-serif';
@@ -576,13 +619,13 @@ for(const[id,f]of[['fmtL','long'],['fmtA','avg']])$(id).onclick=()=>{fmt=f;save(
 $('homeBtn').onclick=e=>{e.currentTarget.blur();menu()};$('sndBtn').onclick=()=>{sound=!sound;save();menuText()};$('tourBtn').onclick=()=>{ac();tourSheet()};$('dayBtn').onclick=()=>{ac();daySheet()};
 addEventListener('resize',()=>{size();if(G.ph!=='fly'&&G.ph!=='result')cam.y=teeH()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.ph==='swing')readyBall()});
-window.LD={STOPS,rivals,table,daily,dayKey,newSet,AW,AWD,award,pack,best,SK,DRV,step,G,T,theta,toLand,hitZone,strike,readyBall};
+window.LD={STOPS,LG,PTS,ladder,season,trn,rivals,table,daily,dayKey,newSet,AW,AWD,award,pack,best,SK,DRV,step,G,T,theta,toLand,hitZone,strike,readyBall};
 award();size();{let k;try{k=localStorage.longdriveSet}catch(e){}menu();if(k)try{localStorage.longdriveSet=k}catch(e){}}const dared=readDare();requestAnimationFrame(frame);
 const hot=window.claude?.hot,start=d=>{if(d&&d.mode&&d.balls&&d.balls.length<T.BALLS)newSet(d.mode,d)};
 hot?.snapshot?.(()=>G.ph==='menu'?{}:setNow());
 hot?.ready?hot.ready(start):start(hot?.data);
 /* phones close web apps in the background, so a set in progress is picked up again */
-if(G.ph==='menu')try{const d=JSON.parse(localStorage.longdriveSet||'null'),e=d&&d.ev;if(d&&d.wind&&(!e||e.t==='tour'&&STOPS[e.i]&&e.riv.length===7||e.t==='day'&&e.key===dayKey()&&dy[e.k]))start(d)}catch(e){menu()}
+if(G.ph==='menu')try{const d=JSON.parse(localStorage.longdriveSet||'null'),e=d&&d.ev;if(d&&d.wind&&(!e||e.t==='tour'&&STOPS[e.i]&&LG[e.lv]&&LG[e.lv].v[season(e.lv).i]===e.i&&e.riv.length===7||e.t==='day'&&e.key===dayKey()&&dy[e.k]))start(d)}catch(e){menu()}
 if(dared&&G.ph==='menu')daySheet();today();flush();addEventListener('online',()=>flush());
 }
 </script>
