@@ -51,7 +51,8 @@ h1 span+span i{background-color:var(--red)}
 .dv{display:grid;grid-template-columns:34px minmax(0,1fr) 84px;gap:0 10px;align-items:center;border-top:2px solid var(--line);padding:7px 0}.dv b{font-size:22px;line-height:1.1;display:block}.dv span{font-size:14px;font-weight:600;color:#3d5a47;line-height:1.2;display:block}.dv button{padding:0 4px;background:var(--red);color:#fff;font-size:15px}.dv button:disabled{background:#e3ebdd;color:#5c6f62;cursor:default}.dv button.use{background:var(--deep)}.dv button.on{background:var(--gold);color:var(--ink)}.dv svg{width:34px;height:28px;shape-rendering:crispEdges}
 .rec{width:100%;border-collapse:collapse;margin-top:4px}.rec th{font-size:14px;font-weight:600;color:#3d5a47;text-align:right;padding:6px 0}.rec td{border-top:2px solid var(--line);padding:7px 0;text-align:right;font:700 24px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}.rec :is(td,th):first-child{text-align:left}.rec td:first-child{font-size:20px}.rec td.no{color:#8a978c}
 .aw{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 10px;align-items:center;border-top:2px solid var(--line);padding:7px 0}.aw i{width:26px;height:26px;border-radius:50%;background:#dfe7db}.aw.got i{background:var(--gold);box-shadow:inset 0 0 0 4px #c79a12}.aw b{font-size:20px;line-height:1.1;display:block}.aw span{font-size:14px;font-weight:600;color:#3d5a47;line-height:1.2;display:block}.aw:not(.got) b{color:#5c6f62}
-#sheet h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:14px 0 6px}#sheet textarea{width:100%;height:74px;font:500 16px/1.3 Barlow,sans-serif;padding:8px;border:2px solid #12331f55;border-radius:6px;background:#fff;color:var(--ink);resize:none;-webkit-user-select:text;user-select:text;word-break:break-all}.f3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.f3 button{padding:0 4px}
+#sheet h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:14px 0 6px}#lb .ask{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin:4px 0 10px}#lb label{font-size:15px;font-weight:600;line-height:1.25;display:block}#lb input{width:100%;min-width:0;height:48px;font:600 18px/1 Barlow,sans-serif;padding:0 10px;border:2px solid #12331f55;border-radius:6px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}#lb .ask button{background:var(--deep);color:#fff}#lb p{margin:6px 0;font-size:15px}#lb td:nth-child(2){overflow-wrap:anywhere}
+#sheet textarea{width:100%;height:74px;font:500 16px/1.3 Barlow,sans-serif;padding:8px;border:2px solid #12331f55;border-radius:6px;background:#fff;color:var(--ink);resize:none;-webkit-user-select:text;user-select:text;word-break:break-all}.f3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.f3 button{padding:0 4px}
 .dot::after{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-left:6px}
 .pips{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:4px}.pips i{height:9px;border-radius:2px;background:#d3ddcf}.pips i.on{background:var(--gold);box-shadow:inset 0 0 0 1px #8a6a00}.fmt button{background:#e3ebdd;min-height:44px}.fmt button[aria-checked=true]{background:var(--deep);color:#fff}
 .mode{display:block;width:100%;text-align:left;padding:9px 13px 10px;min-height:68px;margin-top:8px;background:var(--deep);color:#fff}
@@ -134,9 +135,10 @@ function size(){W=innerWidth;H=innerHeight;px=Math.max(2,Math.round(H/420));SW=M
   HOR=Math.round(SH*.37);F=SH*.48;BALLROW=Math.round(SH*.85);R=Math.min(62,SW*.37)*px;makeSky()}
 
 /* ---------- storage and sound ---------- */
-const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0;let car=0,cal=0;let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
+const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0;let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
 const worth=(p,k,o)=>p+Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0)+o.reduce((t,i)=>t+DRV[i].cost,0);
 /* takes in a saved game: keeps the better of each best, and whichever kit has more earned in it */
+const groupOf=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 function take(s,here){if(here)cal=clamp(Math.round(+s.cal)||0,-120,120);const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
   for(const k of['pure','arcade'])for(const o of['','Own'])if(!n(s[k+'Tot'+o])&&n(s[k+'Avg'+o]))best[k+'Tot'+o]=Math.max(best[k+'Tot'+o],n(s[k+'Avg'+o])*6); // saves from before totals were kept
   const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])];
@@ -145,8 +147,9 @@ function take(s,here){if(here)cal=clamp(Math.round(+s.cal)||0,-120,120);const n=
   const q=s.tour||{};trn.open=Math.max(trn.open,Math.min(9,n(q.open)));for(let i=0;i<10;i++){const v=n((q.pl||{})[i]);if(v)trn.pl[i]=Math.min(trn.pl[i]||9,v)}dn=Math.max(dn,n(s.dn));
   const e=s.dy;if(e&&/^\d{8}$/.test(e.key)&&e.key>=dy.key){if(e.key>dy.key)dy={key:e.key,L:{b:0,t:0},A:{b:0,t:0}};for(const k of['L','A'])dy[k]={b:Math.max(dy[k].b,n((e[k]||{}).b)),t:Math.max(dy[k].t,Math.min(3,n((e[k]||{}).t)))}}
  for(const k in s.aw||{})if(s.aw[k])AWD[k]=1;
+  const w=s.me;if(w&&!me.name&&/^[a-z0-9]{20}$/.test(w.uid))me={uid:w.uid,name:String(w.name||'').slice(0,16),g:groupOf(w.g),q:(Array.isArray(w.q)?w.q:[]).filter(x=>x&&/^[LA]\d{8}$/.test(x.k)&&x.v>0).slice(-6).map(x=>({k:x.k,v:n(x.v)}))};
   fmt=s.fmt==='avg'?'avg':'long';steered=Math.max(steered,n(s.steered));sound=s.sound!==false}
-const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,tour:trn,dy,dn});
+const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,tour:trn,dy,dn,me});
 try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'),true)}catch(e){}
 const setNow=()=>({mode:G.mode,ev:G.ev,fmt:G.fmt,own:G.own,balls:G.balls,wind:G.wind,pads:G.pads}),keepSet=on=>{try{on?localStorage.setItem('longdriveSet',JSON.stringify(setNow())):localStorage.removeItem('longdriveSet')}catch(e){}};
 const save=()=>{try{localStorage.setItem('longdrive',JSON.stringify(pack()))}catch(e){}};
@@ -261,10 +264,43 @@ const HOME='https://lester-dotcom.github.io/long-drive/';
 async function send(text,hash,btn){const url=HOME+hash;if(navigator.share){try{await navigator.share({text,url});return}catch(e){if(e.name==='AbortError')return}}
   const was=btn.textContent;let ok=false;try{await navigator.clipboard.writeText(text+'\n'+url);ok=true}catch(e){const t=document.createElement('textarea');t.value=text+'\n'+url;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}btn.textContent=ok?'Copied to paste':'Could not copy';setTimeout(()=>{if(btn.isConnected)btn.textContent=was},2200)}
 function shareDay(btn){const d=dy,q=[];if(d.L.b)q.push('Drive '+d.L.b+' yards');if(d.A.b)q.push('Average '+d.A.b+' yards');send('Long Drive daily, '+dayName(d.key)+' at '+daily(d.key).v.n+': '+q.join(', ')+'. Same wind and kit for everyone. Beat that!','#v='+d.key+'-'+d.L.b+'-'+d.A.b,btn)}
+/* ---------- daily leaderboard: only at the web address, which is allowed to reach the scores service ---------- */
+const LB=/\.github\.io$|^localhost$/.test(location.hostname)?window.LDSCORES||'https://long-drive-scores-production.up.railway.app':'';
+const lbv={k:'L',all:false,off:0,edit:false,msg:''};let sending=null;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>{if(!me.uid){me.uid=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');save()}return me.uid};
+const queue=(k,v)=>{if(v>0){me.q=me.q.filter(x=>x.k!==k).concat({k,v}).slice(-6);save()}};
+const requeue=()=>{for(const k of['L','A'])queue(k+dy.key,dy[k].b)};
+/* scores wait here until there is a nickname and a signal. Gives back what the service objected to, if anything */
+function flush(){if(!LB||!me.name||!me.q.length)return Promise.resolve('');if(sending)return sending.then(()=>flush());
+  const go=async()=>{for(const x of me.q.slice()){let r;try{r=await fetch(LB+'/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:x.k,s:Array(x.k[0]==='A'?6:1).fill(x.v),uid:uid(),name:me.name,g:me.g})})}catch(e){return''}
+    if(r.status===422)return(await r.json()).error;if(r.ok||r.status===400){me.q=me.q.filter(y=>y!==x);save()}else return''}return''};
+  return sending=go().finally(()=>{sending=null})}
+const getBoard=(k,g)=>fetch(`${LB}/board?k=${k}&g=${g}&uid=${uid()}`).then(r=>{if(!r.ok)throw 0;return r.json()});
+const agoKey=n=>{const d=new Date();d.setDate(d.getDate()-n);return''+(d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate())};
+async function drawBoard(){const el=$('lb');if(!el)return;if(!LB){el.innerHTML=`<h3>Leaderboard</h3><p>The leaderboard is at the game\u2019s web address: <strong>${HOME.slice(8,-1)}</strong></p>`;return}
+  const v=lbv,g=me.g&&!v.all?me.g:'',ask=!me.name||v.edit,fld=(id,l,val,max,cap)=>`<label for="${id}">${l}</label><div class="ask"><input id="${id}" maxlength="${max}" value="${esc(val)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="${cap}"><button id="${id}Ok">${me.name?'Save':'Join'}</button></div>`,
+    chip=(id,on,t)=>`<button role="radio" id="${id}" aria-checked="${!!on}">${t}</button>`;
+  el.innerHTML=`<h3>Leaderboard</h3><div class="fmt" role="radiogroup" aria-label="Board">${chip('lbL',v.k==='L','Drive')}${chip('lbA',v.k==='A','Average')}</div><div class="fmt" role="radiogroup" aria-label="Day">${chip('lbT',!v.off,'Today')}${chip('lbY',v.off,'Yesterday')}</div>${me.g?`<div class="fmt" role="radiogroup" aria-label="Players">${chip('lbG',g,esc(me.g))}${chip('lbE',!g,'Everyone')}</div>`:''}`+
+    (v.msg?`<p role="status" style="color:var(--red)"><strong>${esc(v.msg)}</strong></p>`:'')+(ask?fld('lbName',me.name?'Your nickname':'Add a nickname to join the board. Everyone can see it.',me.name,16,'words'):'')+(v.edit?fld('lbGrp','Group code. Pick any word and give it to your friends. Leave it empty for no group.',me.g,12,'characters'):'')+
+    `<div id="lbRows"><p>Loading</p></div>`+(me.name?`<div class="two">${me.g?'<button id="lbInv">Invite to '+esc(me.g)+'</button>':''}<button id="lbEd">${v.edit?'Close':me.g?'Name and group':'Name and group code'}</button></div>`:'');
+  v.msg='';const set=o=>()=>{Object.assign(v,o);drawBoard()};
+  $('lbL').onclick=set({k:'L'});$('lbA').onclick=set({k:'A'});$('lbT').onclick=set({off:0});$('lbY').onclick=set({off:1});if(me.g){$('lbG').onclick=set({all:false});$('lbE').onclick=set({all:true})}
+  if($('lbEd'))$('lbEd').onclick=set({edit:!v.edit});if($('lbInv'))$('lbInv').onclick=e=>send('Join my Long Drive group: '+me.g+'. Same venue, wind and kit for everyone, every day.','#g='+me.g,e.currentTarget);
+  const keep=async f=>{const old={name:me.name,g:me.g};f();requeue();save();const bad=await flush();if(bad){me[bad==='group'?'g':'name']=old[bad==='group'?'g':'name'];save();v.msg='Please pick another '+(bad==='group'?'group code.':'nickname.')}else{v.edit=false;v.all=!me.g}drawBoard()};
+  if($('lbName'))$('lbNameOk').onclick=()=>{const x=$('lbName').value.trim();if(x)keep(()=>me.name=x)};
+  if($('lbGrp'))$('lbGrpOk').onclick=()=>{const x=groupOf($('lbGrp').value);keep(()=>me.g=x)};
+  el.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$(i.id+'Ok').click()});
+  const rows=$('lbRows');try{await flush();const d=await getBoard(v.k+agoKey(v.off),g);if(!rows.isConnected)return;const line=x=>`<tr class="${x.me?'me':''}"><td>${+x.rank}</td><td>${esc(x.name)}</td><td>${+x.v}</td></tr>`;
+    rows.innerHTML=d.n?`<table class="lb">${d.top.map(line).join('')}${d.you&&!d.top.some(x=>x.me)?line(d.you):''}</table><p>${+d.n} player${d.n===1?'':'s'}${g?' in '+esc(g):''}.</p>`:`<p>No scores ${v.off?'that day':'yet'}${g?' in '+esc(g):''}.${v.off?'':' Be the first.'}</p>`}
+  catch(e){if(rows.isConnected)rows.innerHTML='<p>The leaderboard needs a signal. Your scores are saved and will be sent next time.</p>'}}
+/* where today's best stands, added to the result card */
+async function standing(k){const el=$('lbPos');if(!LB||!el||!me.name)return;try{await flush();const g=me.g,d=await getBoard(k+dy.key,g);if(el.isConnected&&d.you)el.textContent='You are '+ord(d.you.rank)+' of '+d.n+(g?' in '+g:'')+' today.'}catch(e){}}
 function daySheet(){const d=today(),sp=daily(d.key),dare=G.dare&&G.dare.key===d.key?G.dare:null,row=(k,name,note)=>{const x=d[k],left=3-x.t,w=sp[k];return`<div class="stop"><div><b>${name}</b><span>${note} Wind ${Math.round(Math.hypot(w.along,w.cross))} mph.</span><span class="n">${x.b?'Your best: '+x.b+' yards. ':''}${left?left+(left===1?' try':' tries')+' left':'No tries left'}</span>${dare&&dare[k]?`<span style="color:var(--ink)">Friend to beat: ${dare[k]} yards</span>`:''}</div><button data-k="${k}" ${left?'':'disabled'}>${left?'Play':'Done'}</button></div>`};
-  sheetOf(`<h2>Daily</h2><p><strong>${dayName(d.key)}, ${sp.v.n}.</strong> ${sp.v.t} Everyone gets the same venue and wind, in Pure with standard kit. New ones at midnight.</p>${row('L','Daily drive','Longest of six.')}${row('A','Daily average','All six count.')}${d.L.b||d.A.b?'<button class="quiet" id="dayShare" style="min-height:52px">Share today\u2019s scores</button>':''}`);
+  sheetOf(`<h2>Daily</h2><p><strong>${dayName(d.key)}, ${sp.v.n}.</strong> ${sp.v.t} Everyone gets the same venue and wind, in Pure with standard kit. New ones at midnight.</p>${row('L','Daily drive','Longest of six.')}${row('A','Daily average','All six count.')}${d.L.b||d.A.b?'<button class="quiet" id="dayShare" style="min-height:52px">Share today\u2019s scores</button>':''}<div id="lb"></div>`);drawBoard();
   $('skills').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{ac();if(today()[e.dataset.k].t<3)newSet('pure',null,{t:'day',k:e.dataset.k,key:dy.key})});if($('dayShare'))$('dayShare').onclick=e=>shareDay(e.currentTarget)}
-function readDare(){const m=/^#v=(\d{8})-(\d{1,3})-(\d{1,3})$/.exec(location.hash);if(m){G.dare={key:m[1],L:+m[2],A:+m[3]};try{history.replaceState(null,'',location.pathname)}catch(e){}return m[1]===dayKey()}}
+function readDare(){const q=/^#g=([A-Za-z0-9]{1,12})$/.exec(location.hash);if(q){me.g=groupOf(q[1]);lbv.all=false;lbv.msg=me.name?'You are now in '+me.g+'.':'You are in '+me.g+'. Add a nickname to show your scores.';requeue();save();try{history.replaceState(null,'',location.pathname)}catch(e){}return true}
+  const m=/^#v=(\d{8})-(\d{1,3})-(\d{1,3})$/.exec(location.hash);if(m){G.dare={key:m[1],L:+m[2],A:+m[3]};try{history.replaceState(null,'',location.pathname)}catch(e){}return m[1]===dayKey()}}
 const canBuy=()=>Object.keys(SK).some(k=>SK[k]<T.TOP&&cost(k)<=pts)||DRV.some((d,i)=>!owned.includes(i)&&d.cost<=pts);
 function menuText(){const a=fmt==='avg',own=kit==='own',x=(a?'Avg':'')+(own?'Own':'');for(const[id,k]of[['bestP','pure'],['bestA','arcade']])$(id).textContent=best[k+x]?'Best '+best[k+x]+' yards':k==='pure'?'Natural run':'Bounce and steer';
   $('fmtL').setAttribute('aria-checked',!a);$('fmtA').setAttribute('aria-checked',a);$('kitS').setAttribute('aria-checked',!own);$('kitO').setAttribute('aria-checked',own);
@@ -382,7 +418,7 @@ function rest(){const b=G.b,inn=Math.abs(b.x)<=G.V.half,d=Math.max(0,Math.round(
   if(inn){pts+=d;car+=d;G.earned+=d}
   const L=longest(),n=G.balls.length,last=n>=T.BALLS,avg=G.fmt==='avg',S=avg?average():L,total=G.balls.reduce((a,b)=>a+(b.in?b.d:0),0);
   if(!e){if((last||!avg)&&S>best[bk()]){best[bk()]=S;G.rec=true}const tk=G.mode+'Tot'+(G.own?'Own':'');if(last&&avg&&total>best[tk])best[tk]=total}
-  if(day){const x=e.key===dy.key?dy[e.k]:{b:0,t:0};if(n===1){if(!dy.L.t&&!dy.A.t)dn++;x.t++}if((last||!avg)&&S>x.b){x.b=S;G.rec=true}const bk='day'+e.k;if((last||!avg)&&S>best[bk])best[bk]=S}
+  if(day){const x=e.key===dy.key?dy[e.k]:{b:0,t:0};if(n===1){if(!dy.L.t&&!dy.A.t)dn++;x.t++}if((last||!avg)&&S>x.b){x.b=S;G.rec=true;queue(e.k+e.key,S)}const bk='day'+e.k;if((last||!avg)&&S>best[bk])best[bk]=S}
   let tb,place,prize=0,opened=false;if(tour){tb=table();place=tb.findIndex(x=>x.me)+1;if(last){prize=S?Math.round(TIERS[G.V.tier][1]*PRIZE[place-1]):0;pts+=prize;car+=prize;trn.pl[e.i]=Math.min(trn.pl[e.i]||9,place);if(place<=3&&S&&e.i===trn.open&&e.i<9){trn.open++;opened=true}}}
   save();keepSet(!last);const won=award(),rec=last&&G.rec,good=inn&&(avg||d>was);hud();
   const wide=Math.round(Math.abs(b.x)-G.V.half)||1,side=b.x<0?'left':'right';
@@ -395,15 +431,15 @@ function rest(){const b=G.b,inn=Math.abs(b.x)<=G.V.half,d=Math.max(0,Math.round(
     if(tour){h=place===1?(e.i===9?'World champion!':'You win at '+G.V.n+'!'):'You finished '+ord(place);
       p=`<p>${tail} ${prize?yd(prize)+' prize points, plus '+yd(G.earned)+' for yards.':yd(G.earned)+' points for yards.'}${opened?` <strong style="color:var(--red)">Next stop open: ${STOPS[trn.open].n}.</strong>`:place>3&&e.i===trn.open?' <strong>Top three opens the next stop.</strong>':''}</p><table class="lb">${tb.map((x,i)=>`<tr class="${x.me?'me':''}"><td>${i+1}</td><td>${x.n}</td><td>${x.s||'No ball in'}</td></tr>`).join('')}</table>`;
       btn=`<button class="go" id="nextBtn">${opened?'Go to '+STOPS[trn.open].n:'Play it again'}</button><div class="two"><button id="tourBtn2">Tour</button><button id="skBtn2">My kit</button><button id="menuBtn">Menu</button></div>`}
-    else if(day){const left=3-dy[e.k].t;p=`<p>${rec?'Your best today. ':dy[e.k].b?'Your best today is '+dy[e.k].b+'. ':''}${tail} ${left?left+(left===1?' try':' tries')+' left.':'That was your last try.'}</p>`;
-      btn=(dy[e.k].b?'<button class="go" id="shareBtn">Share today\u2019s scores</button>':'')+`<div class="two"><button id="nextBtn">${left?'Try again':'Daily'}</button><button id="menuBtn">Menu</button></div>`}
+    else if(day){const left=3-dy[e.k].t;p=`<p>${rec?'Your best today. ':dy[e.k].b?'Your best today is '+dy[e.k].b+'. ':''}${tail} ${left?left+(left===1?' try':' tries')+' left.':'That was your last try.'} <strong id="lbPos"></strong></p>`;
+      btn=(dy[e.k].b?'<button class="go" id="shareBtn">Share today\u2019s scores</button>':'')+`<div class="two"><button id="nextBtn">${left?'Try again':'Daily'}</button>${LB&&left?'<button id="boardBtn">Board</button>':''}<button id="menuBtn">Menu</button></div>`}
     else{p=`<p>${rec?'New personal best! ':''}${tail}${G.earned?' '+yd(G.earned)+' points earned.':''}${!rec&&best[bk()]?' Best ever: '+best[bk()]+'.':''}</p>`;btn=`<button class="go" id="nextBtn">Hit six more</button><div class="two"><button id="skBtn2">My kit</button><button id="swapBtn">Try ${G.mode==='pure'?'Arcade':'Pure'}</button><button id="menuBtn">Menu</button></div>`}}
   if(won.length){p+=`<p style="color:var(--red)"><strong>${won.length>1?'Awards':'Award'} won: ${won.join(', ')}</strong></p>`;tone(784,.15,.2,'triangle');setTimeout(()=>tone(1175,.35,.2,'triangle'),130)}
   const el=$('result');el.innerHTML=`<h2 class="${good||rec||place===1?'in':''}">${h}</h2>${p}${btn}`;
   el.hidden=false;$('live').hidden=true;G.msg=null;
   const on=(id,f)=>{if($(id))$(id).onclick=ev=>{if(performance.now()-G.restT>350)f(ev)}};
   on('nextBtn',()=>!last?readyBall():tour?playStop(opened?trn.open:e.i):day?(dy[e.k].t<3&&dy.key===dayKey()?newSet('pure',null,{t:'day',k:e.k,key:dy.key}):(menu(),daySheet())):newSet(G.mode));
-  on('skBtn2',skills);on('swapBtn',()=>newSet(G.mode==='pure'?'arcade':'pure'));on('menuBtn',menu);on('tourBtn2',()=>{menu();tourSheet()});on('shareBtn',ev=>shareDay(ev.currentTarget||$('shareBtn')));
+  on('skBtn2',skills);on('swapBtn',()=>newSet(G.mode==='pure'?'arcade':'pure'));on('menuBtn',menu);on('tourBtn2',()=>{menu();tourSheet()});on('boardBtn',()=>{lbv.k=e.k;menu();daySheet();$('lb').scrollIntoView()});if(day){lbv.k=e.k;if(last)standing(e.k);else flush()}on('shareBtn',ev=>shareDay(ev.currentTarget||$('shareBtn')));
   if(last&&tour&&place<=3)cheer(2-place*.3);else if(good)cheer(rec?1.4:.8);else if(!inn)tone(300,.5,.2,'sawtooth',.5)}
 
 /* ---------- drawing: low resolution scene ---------- */
@@ -547,7 +583,7 @@ hot?.snapshot?.(()=>G.ph==='menu'?{}:setNow());
 hot?.ready?hot.ready(start):start(hot?.data);
 /* phones close web apps in the background, so a set in progress is picked up again */
 if(G.ph==='menu')try{const d=JSON.parse(localStorage.longdriveSet||'null'),e=d&&d.ev;if(d&&d.wind&&(!e||e.t==='tour'&&STOPS[e.i]&&e.riv.length===7||e.t==='day'&&e.key===dayKey()&&dy[e.k]))start(d)}catch(e){menu()}
-if(dared&&G.ph==='menu')daySheet();
+if(dared&&G.ph==='menu')daySheet();today();flush();addEventListener('online',()=>flush());
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
