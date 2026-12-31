@@ -14,7 +14,7 @@
 @font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
-:root{--ink:#12331f;--paper:#fbfcf7;--red:#c8202b;--gold:#ffd23e;--deep:#0e2a19;--line:#12331f26;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root{--ink:#12331f;--paper:#fbfcf7;--red:#c8202b;--gold:#ffd23e;--deep:#0e2a19;--line:#12331f26;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--hd:calc(var(--sat) + clamp(0px,var(--sat) - 20px,26px))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{color-scheme:light;margin:0;background:#2f6a37;color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
@@ -26,16 +26,17 @@ button{font:700 17px/1.1 Barlow,sans-serif;color:var(--ink);background:var(--pap
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:active{transform:translateY(1px)}
 /* scoreboard along the top */
 #hud{position:fixed;inset:0;pointer-events:none}
-.top{position:absolute;top:calc(10px + var(--sat));left:12px;right:12px;max-width:520px;margin:auto;display:grid;grid-template-columns:46px minmax(0,1fr) 82px;gap:8px}
+.top{position:absolute;top:calc(10px + var(--hd));left:12px;right:12px;max-width:520px;margin:auto;display:grid;grid-template-columns:46px minmax(0,1fr) 82px;gap:8px}
 .top button{pointer-events:auto;padding:0;box-shadow:0 2px 8px #0004;font-size:14px}
 .sign{background:var(--deep);color:#fff;border-radius:6px;padding:4px 10px 5px;text-align:center;box-shadow:0 2px 8px #0004}
-.sign .num{display:block;font-size:25px;line-height:1.05}.sign span{font-size:14px;font-weight:600}
+.sign .num{display:block;font-size:25px;line-height:1.05}.sign span{font-size:14px;font-weight:600}.sign .num i{font-style:normal;white-space:nowrap}.sign .num i+i{margin-left:12px;color:var(--gold)}@media(max-width:380px){.sign .num{font-size:22px}.sign .num i+i{margin-left:8px}}
 .tiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .tiles i{font:700 21px/34px "Barlow Condensed",sans-serif;text-align:center;background:var(--paper);border-radius:4px;opacity:.7;height:34px}
 .tiles i.done{opacity:1}.tiles i.now{opacity:1;box-shadow:inset 0 -5px var(--gold)}
 .tiles i.best{opacity:1;background:var(--red);color:#fff}.tiles i.out{opacity:1;color:#6d7a70}
+#aim{position:absolute;left:0;right:0;bottom:calc(8px + var(--sab));margin:auto;width:min(calc(100% - 20px),400px);display:grid;grid-template-columns:46px minmax(66px,1fr) 46px repeat(3,minmax(0,50px));gap:4px;pointer-events:none}#aim[hidden]{display:none}#aim button{pointer-events:auto;min-height:46px;padding:0;font-size:15px;box-shadow:0 0 0 3px var(--deep)}#aim button[aria-checked=true]{background:var(--gold)}#aim button:disabled{opacity:.55}#aim #aimR{margin-right:4px}#aim output{display:grid;place-content:center;text-align:center;background:var(--deep);color:#fff;border-radius:6px;box-shadow:0 0 0 3px var(--deep);font:700 15px/1.1 Barlow,sans-serif}#aim output small{font-size:12px;font-weight:600;display:block}
 #ff{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sab));min-width:200px;min-height:54px;font-size:18px;box-shadow:0 0 0 4px var(--deep),0 4px 14px #0006;display:flex;align-items:center;justify-content:center;gap:10px}#ff.arc{bottom:calc(min(150px,19vh) + 30px)}#ff.out{background:var(--red);color:#fff}#ff[aria-pressed=true]{background:var(--gold);color:var(--ink)}#ff[hidden]{display:none}
-#live{position:absolute;top:calc(122px + var(--sat));left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 0 #0e2a19,0 0 14px #0009}
+#live{position:absolute;top:calc(122px + var(--hd));left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 0 #0e2a19,0 0 14px #0009}
 #live b{font-size:68px;line-height:.95;display:block}#live span{font-weight:700;font-size:17px}
 /* cards */
 .board{width:min(430px,100%);background:var(--paper);border-radius:8px;padding:16px;box-shadow:0 0 0 5px var(--deep),0 18px 40px #0007;pointer-events:auto}
@@ -64,7 +65,7 @@ h1 span+span i{background-color:var(--red)}
 #result .go{background:var(--red);color:#fff;width:100%;min-height:54px;font-size:20px}
 .two #sndBtn,.two #recBtn{padding:0;font-size:15px;white-space:nowrap}.half{display:grid;grid-template-columns:1fr 1fr;gap:8px}.half .mode{margin-top:0;min-height:62px;padding:8px 12px}.half .mode b{font-size:26px}.mode.pale{background:#e3ebdd;color:var(--ink)}
 .wind{background:var(--deep);color:#fff;border-radius:6px;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:0 4px;padding:3px 7px 3px 6px;box-shadow:0 2px 8px #0004;text-align:center;line-height:1}.wind svg{width:30px;height:34px;grid-row:1/3}.wind b{font-size:25px;align-self:end}.wind span{font-size:14px;font-weight:600;align-self:start}
-.lb{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:16px}.lb td{padding:4px 0;border-top:1px solid var(--line)}.lb td:first-child{width:26px;font-weight:700}.lb td:nth-child(3){text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif}.lb .me td{background:var(--gold)}.lb .me td:first-child{padding-left:5px}.lb .me td:last-child{padding-right:5px}.lb td{white-space:nowrap}
+.lb{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:16px}.lb td{padding:4px 0;border-top:1px solid var(--line)}.lb td:first-child{width:26px;font-weight:700}.lb td:nth-child(3){text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif}.lb .me td{background:var(--gold)}.lb .me td:first-child{padding-left:5px}.lb .me td:last-child{padding-right:5px}.lb td{white-space:nowrap}.lb th{font-size:13px;font-weight:600;text-align:right;padding:0 0 3px 8px;white-space:nowrap}.lb th:first-child{text-align:left;padding-left:0}.lb .ld{text-align:right;font-size:16px;color:#4b6152}.lb.ev td{padding:3px 0}.lb.ev td:last-child{text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif;width:74px}.lb.ev td:nth-child(3){width:66px}.lb.ev td.ld{font:500 16px/1 Barlow,sans-serif}
 .lgs{margin-top:12px!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}.lgs button{min-height:44px;padding:0 2px;font-size:14px;background:#e3ebdd}.lgs button[aria-checked=true]{background:var(--deep);color:#fff}.lgs button:disabled{color:#5c6f62;background:#f0f4ec;cursor:default}.lb .up td:first-child{color:var(--red)}.lb td.pt{width:44px;font:600 15px/1 Barlow,sans-serif;text-align:right}.stop.solo{grid-template-columns:minmax(0,1fr) auto}.stop i{font:700 20px/1 "Barlow Condensed",sans-serif}
 .stop{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 10px;align-items:center;border-top:2px solid var(--line);padding:8px 0}.stop b{font-size:22px;line-height:1.1;display:block}.stop span{font-size:14px;font-weight:600;color:#3d5a47;line-height:1.25;display:block}.stop button{padding:0 4px;background:var(--red);color:#fff;font-size:16px}.stop button.use{background:var(--deep)}.stop button:disabled{background:#e3ebdd;color:#5c6f62;cursor:default}.stop .n{color:var(--red)}
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}.two button{padding:0 6px;background:#e3ebdd;font-size:15px}
@@ -81,6 +82,7 @@ h1 span+span i{background-color:var(--red)}
     <div class="tiles" id="tiles"></div>
   </div>
   <div id="live" hidden><b id="liveD">0</b><span id="liveS"></span></div>
+  <div id="aim" hidden><button id="aimL" aria-label="Aim further left"><svg viewBox="0 0 24 24" width="24" aria-hidden="true" style="display:block;margin:auto"><path d="M16 3v18L5 12z" fill="currentColor"/></svg></button><output id="aimV" aria-live="polite"></output><button id="aimR" aria-label="Aim further right"><svg viewBox="0 0 24 24" width="24" aria-hidden="true" style="display:block;margin:auto"><path d="M8 3v18l11-9z" fill="currentColor"/></svg></button><button role="radio" data-e="-1" aria-label="Low flight">Low</button><button role="radio" data-e="0" aria-label="Normal flight">Mid</button><button role="radio" data-e="1" aria-label="High flight">High</button></div>
   <button id="ff" hidden aria-pressed="false"><svg viewBox="0 0 26 18" width="26" aria-hidden="true"><path d="M1 1l11 8-11 8zM13 1l11 8-11 8z" fill="currentColor"/></svg>Fast forward</button>
   <div id="result" class="board" role="status" hidden></div>
 </div>
@@ -90,6 +92,7 @@ h1 span+span i{background-color:var(--red)}
     <ul class="how" id="how" hidden>
       <li><i></i><span><strong>Tap at the top</strong> to load speed. Every load makes the swing quicker and the target smaller.</span></li>
       <li><i></i><span><strong>Tap at the ball</strong> to hit, whenever you dare. Early goes left, late goes right.</span></li>
+      <li><i></i><span><strong>Aim and height</strong> are set before your first load. Wind across moves the ball, so aim against it. Low cheats a headwind, high rides a tailwind.</span></li>
       <li><i></i><span><strong>Going past max?</strong> Four red loads add even more, but a miss goes wild.</span></li>
     </ul>
     <div id="calRow" hidden><button class="quiet" id="calBtn" style="margin:0 0 6px">Set my timing (ten taps)</button><p class="note" id="calMsg" role="status">Feels early or late? This lines the game up with your phone.</p></div>
@@ -124,16 +127,19 @@ const DRV=[
   {n:'Fairway Finder',cost:2000,t:'Bigger target and straighter misses, but shorter.',col:['#3c78c8','#8fbcf0'],v:.965,z:1.15,c:.85},
   {n:'Low Spin',cost:3000,t:'Longer off the face, with a smaller target.',col:['#20262b','#7d8c94'],v:1.035,z:.85},
   {n:'Persimmon',cost:4000,t:'Slower, smoother swing. Old wood is a bit shorter.',col:['#7a3f1d','#c98b5c'],v:.978,p:1.16},
-  {n:'Stinger',cost:5000,t:'Flies low, barely feels the wind and runs. Carries less.',col:['#f0a92a','#ffe98a'],up:10,w:.35,run:1.22,v:.968},
+  {n:'Stinger',cost:5000,t:'Flies low, barely feels the wind and runs. Carries less.',col:['#f0a92a','#ffe98a'],up:10,w:.35,run:1.22,v:.982},
   {n:'Redline',cost:8000,t:'Tames red loads. Smaller target on every swing.',col:['#8a2be2','#d3a6ff'],z:.88,red:.1,rs:.35}
 ].map(d=>({...STD,...d}));
+/* flight choice: up degrees added, w wind effect, run bounce and roll. AIM is one step, 5 yards at 400 */
+const FL={'-1':{up:-4,w:.45,run:1.1},0:{up:0,w:1,run:1},1:{up:5,w:1.3,run:.9}},AIM=Math.atan(5/400),AIMMAX=8;
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
 const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sc=$('scene'),ov=$('over'),c=sc.getContext('2d'),o=ov.getContext('2d');
-let W,H,px,SW,SH,DPR,HOR,F,BALLROW,R;
+let W,H,px,SW,SH,SB,DPR,HOR,F,BALLROW,R;
 function size(){W=innerWidth;H=innerHeight;px=Math.max(2,Math.round(H/420));SW=Math.ceil(W/px);SH=Math.ceil(H/px);
-  sc.width=SW;sc.height=SH;sc.style.width=SW*px+'px';sc.style.height=SH*px+'px';
+  const gap=(navigator.standalone||matchMedia('(display-mode:standalone)').matches)&&H>W?screen.height-H:0,short=gap>20&&gap<90?gap:0;SB=SH+Math.ceil(short/px);const rt=document.documentElement.style;short?rt.setProperty('--sab','0px'):rt.removeProperty('--sab'); // paint on down to the real bottom of the screen
+  sc.width=SW;sc.height=SB;sc.style.width=SW*px+'px';sc.style.height=SB*px+'px';
   DPR=Math.min(3,devicePixelRatio||1);ov.width=W*DPR;ov.height=H*DPR;
   HOR=Math.round(SH*.37);F=SH*.48;BALLROW=Math.round(SH*.85);R=Math.min(62,SW*.37)*px;makeSky()}
 
@@ -157,7 +163,7 @@ function take(s,here){if(here)cal=clamp(Math.round(+s.cal)||0,-120,120);const n=
   fmt=s.fmt==='avg'?'avg':'long';steered=Math.max(steered,n(s.steered));sound=s.sound!==false}
 const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,tour:trn,dy,dn,me});
 try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'),true)}catch(e){}
-const setNow=()=>({mode:G.mode,ev:G.ev,fmt:G.fmt,own:G.own,balls:G.balls,wind:G.wind,pads:G.pads}),keepSet=on=>{try{on?localStorage.setItem('longdriveSet',JSON.stringify(setNow())):localStorage.removeItem('longdriveSet')}catch(e){}};
+const setNow=()=>({mode:G.mode,aim:G.aim,el:G.el,ev:G.ev,fmt:G.fmt,own:G.own,balls:G.balls,wind:G.wind,pads:G.pads}),keepSet=on=>{try{on?localStorage.setItem('longdriveSet',JSON.stringify(setNow())):localStorage.removeItem('longdriveSet')}catch(e){}};
 const save=()=>{try{localStorage.setItem('longdrive',JSON.stringify(pack()))}catch(e){}};
 let AC;const ac=()=>{if(!sound)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC}catch(e){return null}};
 function tone(f,d,g,type,slide){const a=ac();if(!a)return;const s=a.createOscillator(),v=a.createGain(),t=a.currentTime;s.type=type||'sine';s.frequency.setValueAtTime(f,t);if(slide)s.frequency.exponentialRampToValueAtTime(f*slide,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(v);v.connect(a.destination);s.start();s.stop(t+d+.02)}
@@ -240,33 +246,33 @@ SIDE=[{a:['buggy','hay','lamp']},{wat:{s:1,c:SEA,g:'#cfeaf2',b:'#d9c48c'},a:['hu
  {wat:{s:-1,c:['#1d4a6a','#19425f'],g:'#8af0c8',b:'#e6f2fa'},a:['igloo','snowman'],f:['berg','longship','berg'],d:{c:'#ffffff',v:.02,n:45}},{a:['camel','tent','camel','pyra']}];
 /* venues. A place in this list is its id in saves, so only ever add to the end. w is a typical good score there for a player of that league's standard */
 const STOPS=[
- {n:'Oakfield Park',w:434,fmt:'long',t:'Parkland, light wind.'},
- {n:'Saltmarsh Links',w:375,fmt:'avg',t:'Windy, firm ground.',run:1.1,wind:[-13,13,10],sky:['#6d8ea6','#86a3b5','#a3b9c4','#bfcdd1','#d5dbd8','#e6e4d8','#f0ead6'],sun:'#fffbe8',cloud:['#f4f4ee','#aebcc4'],hill:['#7f9db0','#5b8296'],sea:1,rough:['#a79b5c','#9c9053','#a5a478'],fair:['#8fb653','#82a94a','#a5b978','#9cb171'],trees:[7],pyl:0,gap:.6},
- {n:'Quarry Bottom',w:441,fmt:'long',t:'Sheltered, narrow grid.',half:25,wind:[-3,3,2],sky:['#5b87b0','#7ba3c2','#9fbfcf','#c5d6d3','#e8dfc0','#f3d6a0','#f7c987'],cloud:['#ffffff','#d5cdbd'],hill:['#b08d6c','#8a6a55'],peak:.7,rough:['#a98a68','#9e7f5e','#a89782'],trees:[6,6,1],gap:1},
- {n:'Highmoor',w:371,fmt:'avg',t:'Strong crosswinds, soft ground.',run:.9,wind:[-9,9,14],sky:['#5a6b80','#6d7d8f','#84909c','#9ca3a8','#b3b4b2','#c9c3b6','#dccfb4'],sun:null,cloud:['#c7ccd0','#77838f'],hill:['#6a6f86','#4d5a5e'],peak:.8,rough:['#7d5f7b','#73566f','#80757f'],fair:['#74a850','#699b47','#8fab74','#86a26c'],trees:[7,2,6],pyl:0,gap:1.4},
- {n:'Dust Bowl Flats',w:454,fmt:'long',t:'Hot, firm and fast.',run:1.13,wind:[-6,10,6],sky:['#3f86c4','#5f9fd2','#86b9dc','#b2d2dd','#e0ddc4','#f4d59a','#f6c077'],cloud:['#fff6e2','#e6c79c'],hill:['#c98a5e','#a5674a'],peak:.6,rough:['#d9a868','#cf9c5c','#d0a97b'],fair:['#93bb4c','#86ad43','#a9bb74','#a0b16b'],trees:[3,3,6],pyl:0,gap:1.6},
- {n:'Palm Cove',w:386,fmt:'avg',t:'Sea breeze that changes every visit.',wind:[-14,14,9],sky:['#2f7fc0','#4c98d0','#74b4dc','#9fd0e4','#c8e4e2','#ecebd0','#ffe9b8'],cloud:['#ffffff','#bcd8e2'],hill:['#3f9fc0','#2b86ae'],sea:1,rough:['#e6d3a0','#dcc792','#d8cba6'],fair:['#5fc05e','#52b153','#85c085','#7ab67b'],trees:[4],pyl:0,gap:1.1},
- {n:'Eagle Pass',w:490,fmt:'long',t:'Thin mountain air: everything flies.',air:.88,wind:[-7,7,7],sky:['#2f6fb0','#4886c2','#6ba0d0','#94bcdc','#bcd4e4','#dde6ea','#f2efe6'],cloud:['#ffffff','#c2d2de'],hill:['#7f93ad','#5e7a86'],peak:2.2,rough:['#4f8a4a','#487f44','#6a9468'],trees:[2,2,5],gap:.9},
- {n:'Frostholm',w:409,fmt:'avg',t:'Frozen ground, slightly narrow grid.',run:1.18,half:27,wind:[-9,9,8],sky:['#4a6c96','#6485aa','#839fbe','#a5b9d0','#c6cfe0','#e2d9e4','#f3dfe0'],cloud:['#ffffff','#c3cbdc'],hill:['#9fb2ca','#7c95ae'],peak:1.5,rough:['#eef5f8','#e2ecf2','#d3dfe8'],fair:['#8cc7ae','#7dbaa1','#a3cbbb','#98c1b1'],trees:[5],gap:1},
- {n:'Ember Ridge',w:456,fmt:'long',t:'Volcano country with swirling wind.',wind:[-12,12,10],sky:['#2a1a2e','#45223a','#6b2c42','#983a42','#c8523c','#ea7a3c','#ffab4d'],sun:'#ffe07a',cloud:['#7a4450','#4d2b3c'],hill:['#4a2c38','#2f2029'],peak:1.8,rough:['#4a3a3e','#423338','#574a4e'],fair:['#6fa548','#64983f','#7d9c63','#74935b'],trees:[6,6,7],gap:1.2},
- {n:'City Lights Arena',w:465,fmt:'long',t:'Floodlit stadium in the middle of town.',half:28,wind:[-8,8,8],sky:['#0c1230','#131b40','#1c2650','#2a3464','#3d4478','#5a5688','#7d6a94'],sun:'#f4f0d8',stars:1,beam:1,cloud:['#2c3560','#1e2750'],hill:['#1b2348','#0f1530'],city:1,rough:['#1f4a3c','#1a4135','#2a4c4a'],fair:['#59a84a','#4d9a41','#5b8f5c','#528555'],trees:[0,1,2],gap:1.1},
- {n:'Bluebell Wood',w:384,fmt:'avg',t:'Tight tree-lined grid, hardly any wind.',half:26,wind:[-3,3,3],rough:['#5f6fb8','#5563aa','#6f7aa8'],sky:['#4f8fc6','#6ea6d2','#92bfdc','#b6d5e2','#d6e6e0','#eaf0da','#f6f2d2'],cloud:['#ffffff','#c8d8e0'],hill:['#6f9a86','#4c7a5c'],trees:[0,1,1],pyl:0,gap:.55},
- {n:'Neon Mile',w:445,fmt:'long',t:'Midnight. Glowing ball, glowing markers.',run:1.06,wind:[-6,6,5],sky:['#0a0420','#160a36','#260f50','#3d1468','#5f1a7c','#8f2088','#d43a94'],sun:'#ffd23e',stars:1,city:1,cloud:['#5a1d78','#3a1458'],hill:['#1c0d3c','#10072a'],rough:['#120a2a','#0e0722','#1a0f36'],fair:['#14343c','#102b34','#173a44','#13323c'],trees:[8],pyl:0,gap:1.5,neon:1},
+ {n:'Oakfield Park',w:437,fmt:'long',t:'Parkland, light wind.'},
+ {n:'Saltmarsh Links',w:387,fmt:'avg',t:'Windy, firm ground.',run:1.1,wind:[-13,13,10],sky:['#6d8ea6','#86a3b5','#a3b9c4','#bfcdd1','#d5dbd8','#e6e4d8','#f0ead6'],sun:'#fffbe8',cloud:['#f4f4ee','#aebcc4'],hill:['#7f9db0','#5b8296'],sea:1,rough:['#a79b5c','#9c9053','#a5a478'],fair:['#8fb653','#82a94a','#a5b978','#9cb171'],trees:[7],pyl:0,gap:.6},
+ {n:'Quarry Bottom',w:442,fmt:'long',t:'Sheltered, narrow grid.',half:25,wind:[-3,3,2],sky:['#5b87b0','#7ba3c2','#9fbfcf','#c5d6d3','#e8dfc0','#f3d6a0','#f7c987'],cloud:['#ffffff','#d5cdbd'],hill:['#b08d6c','#8a6a55'],peak:.7,rough:['#a98a68','#9e7f5e','#a89782'],trees:[6,6,1],gap:1},
+ {n:'Highmoor',w:391,fmt:'avg',t:'Strong crosswinds, soft ground.',run:.9,wind:[-9,9,14],sky:['#5a6b80','#6d7d8f','#84909c','#9ca3a8','#b3b4b2','#c9c3b6','#dccfb4'],sun:null,cloud:['#c7ccd0','#77838f'],hill:['#6a6f86','#4d5a5e'],peak:.8,rough:['#7d5f7b','#73566f','#80757f'],fair:['#74a850','#699b47','#8fab74','#86a26c'],trees:[7,2,6],pyl:0,gap:1.4},
+ {n:'Dust Bowl Flats',w:464,fmt:'long',t:'Hot, firm and fast.',run:1.13,wind:[-6,10,6],sky:['#3f86c4','#5f9fd2','#86b9dc','#b2d2dd','#e0ddc4','#f4d59a','#f6c077'],cloud:['#fff6e2','#e6c79c'],hill:['#c98a5e','#a5674a'],peak:.6,rough:['#d9a868','#cf9c5c','#d0a97b'],fair:['#93bb4c','#86ad43','#a9bb74','#a0b16b'],trees:[3,3,6],pyl:0,gap:1.6},
+ {n:'Palm Cove',w:403,fmt:'avg',t:'Sea breeze that changes every visit.',wind:[-14,14,9],sky:['#2f7fc0','#4c98d0','#74b4dc','#9fd0e4','#c8e4e2','#ecebd0','#ffe9b8'],cloud:['#ffffff','#bcd8e2'],hill:['#3f9fc0','#2b86ae'],sea:1,rough:['#e6d3a0','#dcc792','#d8cba6'],fair:['#5fc05e','#52b153','#85c085','#7ab67b'],trees:[4],pyl:0,gap:1.1},
+ {n:'Eagle Pass',w:497,fmt:'long',t:'Thin mountain air: everything flies.',air:.88,wind:[-7,7,7],sky:['#2f6fb0','#4886c2','#6ba0d0','#94bcdc','#bcd4e4','#dde6ea','#f2efe6'],cloud:['#ffffff','#c2d2de'],hill:['#7f93ad','#5e7a86'],peak:2.2,rough:['#4f8a4a','#487f44','#6a9468'],trees:[2,2,5],gap:.9},
+ {n:'Frostholm',w:428,fmt:'avg',t:'Frozen ground, slightly narrow grid.',run:1.18,half:27,wind:[-9,9,8],sky:['#4a6c96','#6485aa','#839fbe','#a5b9d0','#c6cfe0','#e2d9e4','#f3dfe0'],cloud:['#ffffff','#c3cbdc'],hill:['#9fb2ca','#7c95ae'],peak:1.5,rough:['#eef5f8','#e2ecf2','#d3dfe8'],fair:['#8cc7ae','#7dbaa1','#a3cbbb','#98c1b1'],trees:[5],gap:1},
+ {n:'Ember Ridge',w:461,fmt:'long',t:'Volcano country with swirling wind.',wind:[-12,12,10],sky:['#2a1a2e','#45223a','#6b2c42','#983a42','#c8523c','#ea7a3c','#ffab4d'],sun:'#ffe07a',cloud:['#7a4450','#4d2b3c'],hill:['#4a2c38','#2f2029'],peak:1.8,rough:['#4a3a3e','#423338','#574a4e'],fair:['#6fa548','#64983f','#7d9c63','#74935b'],trees:[6,6,7],gap:1.2},
+ {n:'City Lights Arena',w:468,fmt:'long',t:'Floodlit stadium in the middle of town.',half:28,wind:[-8,8,8],sky:['#0c1230','#131b40','#1c2650','#2a3464','#3d4478','#5a5688','#7d6a94'],sun:'#f4f0d8',stars:1,beam:1,cloud:['#2c3560','#1e2750'],hill:['#1b2348','#0f1530'],city:1,rough:['#1f4a3c','#1a4135','#2a4c4a'],fair:['#59a84a','#4d9a41','#5b8f5c','#528555'],trees:[0,1,2],gap:1.1},
+ {n:'Bluebell Wood',w:388,fmt:'avg',t:'Tight tree-lined grid, hardly any wind.',half:26,wind:[-3,3,3],rough:['#5f6fb8','#5563aa','#6f7aa8'],sky:['#4f8fc6','#6ea6d2','#92bfdc','#b6d5e2','#d6e6e0','#eaf0da','#f6f2d2'],cloud:['#ffffff','#c8d8e0'],hill:['#6f9a86','#4c7a5c'],trees:[0,1,1],pyl:0,gap:.55},
+ {n:'Neon Mile',w:449,fmt:'long',t:'Midnight. Glowing ball, glowing markers.',run:1.06,wind:[-6,6,5],sky:['#0a0420','#160a36','#260f50','#3d1468','#5f1a7c','#8f2088','#d43a94'],sun:'#ffd23e',stars:1,city:1,cloud:['#5a1d78','#3a1458'],hill:['#1c0d3c','#10072a'],rough:['#120a2a','#0e0722','#1a0f36'],fair:['#14343c','#102b34','#173a44','#13323c'],trees:[8],pyl:0,gap:1.5,neon:1},
  {n:'Emerald Jungle',w:384,fmt:'avg',t:'Steamy, narrow, and the air is heavy.',air:1.07,half:27,wind:[-4,4,4],run:.92,sky:['#3c7a78','#55908a','#72a698','#92bca4','#b2cfae','#cfdfb8','#e6ecc4'],sun:'#fbffe0',cloud:['#dceccf','#a4c4ac'],hill:['#4f8a6a','#2c6346'],peak:1.35,rough:['#1f6a3a','#1a5e33','#367a50'],fair:['#6cc452','#5fb547','#7cb866','#70ac5b'],trees:[9,9,12,4],pyl:0,gap:.45},
- {n:'Autumn Vale',w:453,fmt:'long',t:'Gusty hills in red and gold.',wind:[-10,13,8],sky:['#4a6f9a','#6a8aac','#8fa5b8','#b8bdb6','#dcc9a4','#f0cf94','#f8d68a'],cloud:['#fff2dc','#d8b898'],hill:['#a8705a','#7a4c3e'],peak:.9,rough:['#a8752f','#9b6a29','#a07c4c'],trees:[11,11,2],gap:.7},
- {n:'Harbour Lights',w:400,fmt:'avg',t:'Floodlit by the sea, with a night breeze.',wind:[-11,11,9],sky:['#070b1f','#0b1130','#111a40','#1a2650','#26365f','#38486e','#55607c'],sun:'#f4f0d8',stars:1,cloud:['#1d2747','#141c38'],hill:['#16314e','#10263f'],sea:1,beam:1,rough:['#1f4238','#1a3a31','#28463f'],fair:['#5cab50','#509e46','#5d9060','#548657'],trees:[4,7],gap:1.3},
- {n:'Red Canyon',w:482,fmt:'long',t:'Dry, fast and boxed in by cliffs.',half:27,run:1.12,air:.95,wind:[-5,8,5],sky:['#3a6ea8','#5f8cba','#8caec6','#bcc8c0','#e6cfa6','#f6bd84','#f89a68'],cloud:['#ffe6cc','#e0a888'],hill:['#b8553a','#8c3a2c'],peak:1.7,mesa:1,rough:['#c0623c','#b35734','#b0705a'],fair:['#9ab84e','#8cab45','#a8b574','#9eab6b'],trees:[6,3,6],pyl:0,gap:1.2},
- {n:'Blossom Gardens',w:404,fmt:'avg',t:'Soft turf and a swirling spring wind.',run:.92,wind:[-9,9,11],sky:['#6a9fd0','#8ab4dc','#aac8e4','#c8d8e8','#e4dcea','#f4dce6','#fbe2e0'],cloud:['#ffffff','#e6cfe0'],hill:['#9a8fb8','#6f7a98'],peak:1.6,rough:['#6aa860','#5f9c56','#7fa87a'],trees:[10,10,1],pyl:0,gap:.6},
- {n:'Monsoon Falls',w:381,fmt:'avg',t:'Storm country: heavy air, wild wind.',air:1.06,run:.88,wind:[-15,8,14],sky:['#1f2e38','#2c3f48','#3c5258','#506868','#6a7f78','#889688','#a4ab96'],sun:null,rain:1,cloud:['#4c6068','#25343c'],hill:['#35584e','#1f3f38'],peak:1.6,rough:['#1d5638','#184b30','#335f4a'],fair:['#4fa04a','#449240','#5b9360','#528857'],trees:[9,12,4],pyl:0,gap:.5},
- {n:'Aurora Fjord',w:459,fmt:'long',t:'Frozen solid under the northern lights.',air:1.03,run:1.2,half:26,wind:[-8,8,8],sky:['#050a20','#081230','#0c1c40','#122a50','#1b3c60','#2a5470','#447486'],sun:null,stars:1,aurora:1,cloud:['#12264a','#0c1a38'],hill:['#5a7a9c','#34506e'],peak:2,rough:['#a8c4dc','#9ab8d2','#88a4be'],fair:['#4f9a94','#458c88','#558a8e','#4c7f84'],trees:[5],gap:1},
- {n:'Midnight Dunes',w:409,fmt:'avg',t:'Desert night, hard sand, shifting wind.',run:1.12,half:28,wind:[-12,12,11],sky:['#070b1f','#0b1130','#111a40','#1a2650','#26365f','#38486e','#55607c'],sun:'#ffe9b0',stars:1,cloud:['#1d2747','#141c38'],hill:['#4a3a58','#2c2440'],peak:.9,beam:1,rough:['#6a5468','#5f4a5e','#5a4a60'],fair:['#7a9a50','#6e8d47','#72885a','#687d52'],trees:[3,7,6],gap:1.5}
+ {n:'Autumn Vale',w:456,fmt:'long',t:'Gusty hills in red and gold.',wind:[-10,13,8],sky:['#4a6f9a','#6a8aac','#8fa5b8','#b8bdb6','#dcc9a4','#f0cf94','#f8d68a'],cloud:['#fff2dc','#d8b898'],hill:['#a8705a','#7a4c3e'],peak:.9,rough:['#a8752f','#9b6a29','#a07c4c'],trees:[11,11,2],gap:.7},
+ {n:'Harbour Lights',w:410,fmt:'avg',t:'Floodlit by the sea, with a night breeze.',wind:[-11,11,9],sky:['#070b1f','#0b1130','#111a40','#1a2650','#26365f','#38486e','#55607c'],sun:'#f4f0d8',stars:1,cloud:['#1d2747','#141c38'],hill:['#16314e','#10263f'],sea:1,beam:1,rough:['#1f4238','#1a3a31','#28463f'],fair:['#5cab50','#509e46','#5d9060','#548657'],trees:[4,7],gap:1.3},
+ {n:'Red Canyon',w:492,fmt:'long',t:'Dry, fast and boxed in by cliffs.',half:27,run:1.12,air:.95,wind:[-5,8,5],sky:['#3a6ea8','#5f8cba','#8caec6','#bcc8c0','#e6cfa6','#f6bd84','#f89a68'],cloud:['#ffe6cc','#e0a888'],hill:['#b8553a','#8c3a2c'],peak:1.7,mesa:1,rough:['#c0623c','#b35734','#b0705a'],fair:['#9ab84e','#8cab45','#a8b574','#9eab6b'],trees:[6,3,6],pyl:0,gap:1.2},
+ {n:'Blossom Gardens',w:413,fmt:'avg',t:'Soft turf and a swirling spring wind.',run:.92,wind:[-9,9,11],sky:['#6a9fd0','#8ab4dc','#aac8e4','#c8d8e8','#e4dcea','#f4dce6','#fbe2e0'],cloud:['#ffffff','#e6cfe0'],hill:['#9a8fb8','#6f7a98'],peak:1.6,rough:['#6aa860','#5f9c56','#7fa87a'],trees:[10,10,1],pyl:0,gap:.6},
+ {n:'Monsoon Falls',w:405,fmt:'avg',t:'Storm country: heavy air, wild wind.',air:1.06,run:.88,wind:[-15,8,14],sky:['#1f2e38','#2c3f48','#3c5258','#506868','#6a7f78','#889688','#a4ab96'],sun:null,rain:1,cloud:['#4c6068','#25343c'],hill:['#35584e','#1f3f38'],peak:1.6,rough:['#1d5638','#184b30','#335f4a'],fair:['#4fa04a','#449240','#5b9360','#528857'],trees:[9,12,4],pyl:0,gap:.5},
+ {n:'Aurora Fjord',w:475,fmt:'long',t:'Frozen solid under the northern lights.',air:1.03,run:1.2,half:26,wind:[-8,8,8],sky:['#050a20','#081230','#0c1c40','#122a50','#1b3c60','#2a5470','#447486'],sun:null,stars:1,aurora:1,cloud:['#12264a','#0c1a38'],hill:['#5a7a9c','#34506e'],peak:2,rough:['#a8c4dc','#9ab8d2','#88a4be'],fair:['#4f9a94','#458c88','#558a8e','#4c7f84'],trees:[5],gap:1},
+ {n:'Midnight Dunes',w:436,fmt:'avg',t:'Desert night, hard sand, shifting wind.',run:1.12,half:28,wind:[-12,12,11],sky:['#070b1f','#0b1130','#111a40','#1a2650','#26365f','#38486e','#55607c'],sun:'#ffe9b0',stars:1,cloud:['#1d2747','#141c38'],hill:['#4a3a58','#2c2440'],peak:.9,beam:1,rough:['#6a5468','#5f4a5e','#5a4a60'],fair:['#7a9a50','#6e8d47','#72885a','#687d52'],trees:[3,7,6],gap:1.5}
 ].map((v,i)=>({...PARK,...SIDE[i],...v}));
 /* five leagues of four venues. x is what a win pays. e lifts the best rival above a typical score for that standard, g is the gap down to the next rival, both in yards */
 const LG=[
  {n:'Regional',x:1500,e:4,g:8,v:[0,1,10,2]},
  {n:'National',x:2500,e:6,g:8,v:[4,3,11,5]},
- {n:'Continental',x:3500,e:7,g:7,v:[12,13,14,6]},
- {n:'World',x:5000,e:8,g:7,v:[7,15,16,8]},
+ {n:'Continental',x:3500,e:9,g:7,v:[12,13,14,6]},
+ {n:'World',x:5000,e:10,g:7,v:[7,15,16,8]},
  {n:'Champions',x:7500,e:9,g:6,v:[17,18,19,9]}];
 const PRIZE=[1,.6,.4,.2,.1,.1,0,0],PTS=[10,8,6,5,4,3,2,1],UP=2;
 const FOES=['Duke Hollis','Mina Kowal','Rhys Carrow','Tank Obi','Freya Lund','Bo Whitlock','Cass Duarte','Marcus Vale','Tomo Ishii','Nils Berg','Big Al Tandy','Jonny Slade','Priya Nair','Ivor Quill','Lena Brandt','Otis Marlow','Suki Tan','Dai Morgan','Hugo Ferrante','Zara Whitcombe','Viktor Stahl'];
@@ -288,7 +294,7 @@ function makeSky(){const V=G.V;SKY=sprite(SW,HOR+1,g=>{const p=V.sky;
     const h2=V.sea?2:3+2.5*Math.sin(x*.06+2)+hash(x)*2|0;g.fillStyle=V.hill[1];g.fillRect(x,HOR-h2,1,h2+1)}})}
 
 /* ---------- game state ---------- */
-const G={V:STOPS[0],ev:null,dr:DRV[0],sk:{s:0,t:0,c:0},own:false,ph:'menu',mode:'pure',fmt:'long',balls:[],wind:{along:0,cross:0},pads:[],n:0,mph:T.START,th0:20,t0:0,P:T.PERIOD,rev:0,loadRev:-1,seen:-1,tick:-1,b:null,trail:[],msg:null,shake:0,fx:[],strikeT:0,peak:0,taught:false};
+const G={V:STOPS[0],ev:null,aim:0,el:0,dr:DRV[0],sk:{s:0,t:0,c:0},own:false,ph:'menu',mode:'pure',fmt:'long',balls:[],wind:{along:0,cross:0},pads:[],n:0,mph:T.START,th0:20,t0:0,P:T.PERIOD,rev:0,loadRev:-1,seen:-1,tick:-1,b:null,trail:[],msg:null,shake:0,fx:[],strikeT:0,peak:0,taught:false};
 const cam={x:0,y:9,z:-9};
 const teeH=()=>(BALLROW-HOR)*9/F;
 const reds=()=>Math.max(0,G.n-T.RED),wide=()=>1+T.TIMEUP*G.sk.t;
@@ -300,21 +306,27 @@ const windAt=(v,q=Math.random)=>({along:Math.round(v.wind[0]+q()*(v.wind[1]-v.wi
 /* a set is quick play, a tour stop (ev.t tour) or a daily challenge (ev.t day) */
 function newSet(mode,keep,ev){ev=keep?keep.ev:ev;G.ev=ev||null;const tr=ev&&ev.t==='tour',dl=ev&&ev.t==='day',spec=dl&&daily(ev.key);
   G.V=tr?STOPS[ev.i]:dl?spec.v:{...STOPS[0],wind:[-10,14,9]};makeSky();G.mode=ev?'pure':mode;G.fmt=tr?G.V.fmt:dl?(ev.k==='A'?'avg':'long'):keep?keep.fmt||'long':fmt;G.own=tr||(!dl&&(keep?!!keep.own:kit==='own'));
-  G.sk=G.own?{...SK}:{s:0,t:0,c:0};G.dr=G.own?DRV[drv]:DRV[0];G.earned=0;G.rec=false;G.balls=keep?keep.balls:[];G.wind=keep?keep.wind:dl?spec[ev.k]:windAt(G.V);
+  G.sk=G.own?{...SK}:{s:0,t:0,c:0};G.dr=G.own?DRV[drv]:DRV[0];G.aim=keep?clamp(Math.round(+keep.aim)||0,-AIMMAX,AIMMAX):0;G.el=keep&&FL[keep.el]?+keep.el:0;G.earned=0;G.rec=false;G.balls=keep?keep.balls:[];G.wind=keep?keep.wind:dl?spec[ev.k]:windAt(G.V);
   G.pads=keep?keep.pads:G.mode==='arcade'?[0,1,2,3].map(i=>({z:rnd(300,335)+i*62,x:rnd(-20,20)})):[];
-  $('sheet').hidden=$('menu').hidden=true;$('hud').hidden=false;readyBall()}
-function readyBall(){G.ph='swing';G.n=0;G.mph=T.START;G.P=T.PERIOD*G.dr.p;G.th0=30;G.t0=performance.now();G.loadRev=G.seen=G.tick=-1;G.b=null;G.trail=[];G.fx=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('result').hidden=$('live').hidden=true;hud()}
+  $('sheet').hidden=$('menu').hidden=true;$('hud').hidden=false;if(ev&&!keep)intro();else readyBall()}
+/* before a tour or daily event: what kind it is and what a good score looks like */
+function intro(){readyBall();G.ph='menu';const e=G.ev,av=G.fmt==='avg',t=e.t==='tour';hud();
+  $('result').innerHTML=`<h2>${av?'Average event':'Longest drive event'}</h2><p>${av?'<strong>All six balls count.</strong> Your score is their average, and a ball outside the grid counts as 0. One big drive will not win it, so keep them in.':'<strong>Only your best ball counts.</strong> Get one safely in the grid, then go for it.'}</p><p>${G.V.n}: ${G.V.t} ${t?(av?'An average of ':'A drive of ')+'about '+G.V.w+' yards should put you in the running.':'Your first ball uses one of your tries.'}</p><button class="go" id="introBtn">Start</button>`;
+  $('result').hidden=false;$('introBtn').onclick=()=>{ac();readyBall()}}
+function aimText(){const a=G.aim*5;$('aimV').innerHTML=a?`<small>Aim</small>${Math.abs(a)} yd ${a<0?'left':'right'}`:'<small>Aim</small>Straight';$('aimL').disabled=G.aim<=-AIMMAX;$('aimR').disabled=G.aim>=AIMMAX;$('aim').querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.e===G.el))}
+const setAim=(d,e)=>{if(G.ph!=='swing'||G.n)return;ac();G.aim=clamp(G.aim+d,-AIMMAX,AIMMAX);if(e!==undefined)G.el=e;tone(d?420+G.aim*18:480+G.el*90,.05,.12,'square');aimText()};
+function readyBall(){G.ph='swing';G.n=0;G.mph=T.START;G.P=T.PERIOD*G.dr.p;G.th0=30;G.t0=performance.now();G.loadRev=G.seen=G.tick=-1;G.b=null;G.trail=[];G.fx=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('result').hidden=$('live').hidden=true;aimText();hud()}
 const average=()=>G.balls.length?Math.round(G.balls.reduce((a,b)=>a+(b.in?b.d:0),0)/G.balls.length):0;
 const longest=()=>Math.max(0,...G.balls.filter(b=>b.in).map(b=>b.d));
 function windText(){const a=G.wind.along,x=G.wind.cross,q=[];if(a)q.push(Math.abs(a)+(a>0?' helping':' into you'));if(x)q.push(Math.abs(x)+(x>0?' to the right':' to the left'));return q.length?'Wind mph: '+q.join(', '):'No wind'}
 function hud(){const L=longest(),n=G.balls.length,av=G.fmt==='avg',e=G.ev;G.line=av?0:beat();
-  $('signA').textContent=av&&n?'Average '+average():n<T.BALLS?'Ball '+(n+(G.ph==='result'?0:1))+' of '+T.BALLS:'All six hit';
+  const z=G.balls[n-1],tot=av?'Avg '+average():'Best '+(L||0);$('signA').innerHTML=!n?'Ball 1 of '+T.BALLS:`<i>${G.ph==='result'?(z.in?'Drive '+z.d:'Out'):'Ball '+(n+1)}</i><i>${tot}</i>`;$('signA').setAttribute('aria-label',$('signA').textContent.replace('Avg',', average').replace('Best',', best'));
   let t=(G.mode==='pure'?'Pure':'Arcade')+(best[bk()]?', best '+best[bk()]:'');
   if(e&&e.t==='day'){const q=dy[e.k].b;t=(av?'Daily average':'Daily drive')+(q?', best '+q:'')}
-  if(e&&e.t==='tour'){if(!n)t=G.V.n;else{const tb=table(),me=tb.findIndex(x=>x.me);t=me?'You '+ord(me+1)+', leader '+tb[0].s:'You lead by '+(tb[0].s-tb[1].s)}}
+  if(e&&e.t==='tour'){if(!n)t=G.V.n+(av?', average':', longest');else{const tb=table(),me=tb.findIndex(x=>x.me);t=me?(av?ord(me+1)+', leader averages ':'You '+ord(me+1)+', leader ')+tb[0].s:'You lead by '+(tb[0].s-tb[1].s)+(av?' on average':'')}}
   $('signB').textContent=t;
   const w=Math.round(Math.hypot(G.wind.along,G.wind.cross));$('wind').setAttribute('aria-label',windText());$('windN').textContent=w;$('windA').style.display=w?'':'none';$('windO').style.display=w?'none':'';$('windA').setAttribute('transform',`rotate(${Math.round(Math.atan2(G.wind.cross,G.wind.along)*180/Math.PI)} 15 17)`);$('windA').style.color=G.wind.along>2?'#a5e06a':G.wind.along<-2?'#ff9a8c':'#fff';
-  $('tiles').innerHTML=Array.from({length:T.BALLS},(_,i)=>{const b=G.balls[i];return b?`<i class="${b.in?(b.d===L&&!av?'best':'done'):'out'}">${b.in?b.d:av?'0':'Out'}</i>`:`<i class="${i===n?'now':''}"></i>`}).join('')}
+  $('tiles').innerHTML=Array.from({length:T.BALLS},(_,i)=>{const b=G.balls[i];return b?`<i class="${b.in?(b.d===L&&!av?'best':'done'):'out'}">${b.in?b.d:'Out'}</i>`:`<i class="${i===n?'now':''}"></i>`}).join('')}
 function menu(){const e=G.ev;if(e&&e.t==='tour'&&G.balls.length&&G.balls.length<T.BALLS&&trn.s[e.lv]){trn.s[e.lv].m=setNow();save()} // a league round waits where it was left
   keepSet(false);G.ph='menu';G.ev=null;G.balls=[];G.line=0;G.V=STOPS[LG[trn.at].v[season(trn.at).i]];makeSky();G.b=null;G.trail=[];G.fx=[];G.pads=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('menu').hidden=false;$('hud').hidden=true;$('how').hidden=played();$('calRow').hidden=$('how').hidden;menuText()}
 const cost=k=>T.COST+T.COSTUP*SK[k],played=()=>pts>0||dn>0||Object.values(SK).some(Boolean)||Object.values(best).some(Boolean);
@@ -324,14 +336,17 @@ const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.ran
 const foe=(l,k)=>FOES[(l*4+k)%FOES.length],season=l=>trn.s[l]||(trn.s[l]={i:0,p:Array(8).fill(0),f:[],m:null});
 /* seven rivals in order of strength, the same all season. id is the venue, l the league */
 function rivals(id,l){const v=STOPS[id],L=LG[l],av=v.fmt==='avg';return Array.from({length:7},(_,k)=>{const want=v.w+L.e-L.g*k+gauss()*13;let b;
-  if(av){const out=Math.random()<.22?1:0,each=want*6/(6-out);b=Array.from({length:6},(_,j)=>j<out?0:Math.round(each+rnd(-14,14)))}
+  if(av){const out=Math.random()<.22?1:0,each=want;b=Array.from({length:6},(_,j)=>j<out?0:Math.round(each+rnd(-14,14)))}
   else{b=Array.from({length:6},()=>Math.random()<.34?0:Math.round(want-6-Math.abs(gauss())*32));b[0]=Math.round(want)}
   for(let j=5;j>0;j--){const q=Math.random()*(j+1)|0;[b[j],b[q]]=[b[q],b[j]]}return{n:foe(l,k),b}})}
 /* the league table: level on points goes to you, then the stronger rival */
 const ladder=(l,p=season(l).p)=>p.map((s,i)=>({n:i?foe(l,i-1):'You',me:i?0:1,s,i})).sort((a,b)=>b.s-a.s||a.i-b.i);
 /* standings after the balls hit so far; level scores go to you */
 function table(){const n=G.balls.length,av=G.fmt==='avg',sc=b=>av?Math.round(b.reduce((x,y)=>x+y,0)/Math.max(1,b.length)):Math.max(0,...b);
-  return[{n:'You',me:1,s:av?average():longest()},...G.ev.riv.map((x,i)=>({n:x.n,i:i+1,s:sc(x.b.slice(0,n))}))].sort((a,b)=>b.s-a.s||(b.me||0)-(a.me||0))}
+  const z=G.balls[n-1];return[{n:'You',me:1,s:av?average():longest(),d:z&&z.in?z.d:0},...G.ev.riv.map((x,i)=>({n:x.n,i:i+1,s:sc(x.b.slice(0,n)),d:n?x.b[n-1]:0}))].sort((a,b)=>b.s-a.s||(b.me||0)-(a.me||0))}
+/* the event board: this drive for everyone, then the number that decides the event */
+const board=(tb,av,cap,pt)=>`<table class="lb ev"><tr><th colspan="2">${cap}</th><th>${pt?(av?'Average':'Longest'):'This drive'}</th><th>${pt?'Points':av?'Average':'Longest'}</th></tr>${tb.map((x,i)=>`<tr class="${x.me?'me':''}"><td>${i+1}</td><td>${x.n}</td>${pt?`<td>${x.s||'None in'}</td><td>+${PTS[i]}</td>`:`<td class="ld">${x.d||'Out'}</td><td>${x.s||(av?0:'None in')}</td>`}</tr>`).join('')}</table>`;
+const points=(lt,n)=>`<table class="lb"><tr><th colspan="2">${n?'League after '+n+' of 4 events':'New season'}</th><th>Season points</th></tr>${lt.map((x,i)=>`<tr class="${x.me?'me':i<UP?'up':''}"><td>${n?i+1:''}</td><td>${x.n}</td><td>${x.s}</td></tr>`).join('')}</table>`;
 /* the gold line across the grid: the distance to beat right now */
 function beat(){const e=G.ev,m=longest();if(!e)return Math.max(m,best[bk()]);if(e.t==='day')return Math.max(m,dy[e.k].b,G.dare&&G.dare.key===e.key?G.dare.L:0);return G.balls.length?table()[0].s:0}
 const playLeague=l=>{const q=season(l),id=LG[l].v[q.i],m=q.m;trn.at=l;if(m&&m.ev.i===id&&m.ev.lv===l&&m.balls.length<T.BALLS){newSet('pure',m);keepSet(true)}else{q.m=null;newSet('pure',null,{t:'tour',i:id,lv:l,riv:rivals(id,l)})}save()};
@@ -340,7 +355,7 @@ function tourSheet(){const l=trn.at,q=season(l),L=LG[l],lt=ladder(l),nx=STOPS[L.
   sheetOf(`<h2>${L.n} League</h2><div class="lgs" role="radiogroup" aria-label="League">${LG.map((x,i)=>`<button role="radio" data-l="${i}" aria-checked="${i===l}" ${i>trn.lv?'disabled':''}>${i+1}. ${x.n}</button>`).join('')}</div>
    <button class="mode red" id="lgPlay"><b>${q.m?'Continue':'Play'} <em>${nx.n}</em></b><span>${q.m?'Ball '+(q.m.balls.length+1)+' of 6':'Venue '+(q.i+1)+' of 4'}. ${nx.fmt==='avg'?'Average':'Longest'}. ${nx.t}</span></button>
    <p style="margin:10px 0 0">Four venues make a season, with your own kit. ${l<4?`<strong>The top two go up to the ${LG[l+1].n} League${l<trn.lv?', which you have already reached':''}.</strong>`:'<strong>Finish top to be champion of the world.</strong>'} A venue win pays ${yd(L.x)} points.</p>
-   <h3>${q.i?'Table after '+q.i+' of 4':'New season'}</h3><table class="lb">${lt.map((x,i)=>`<tr class="${x.me?'me':i<UP?'up':''}"><td>${q.i?i+1:''}</td><td>${x.n}</td><td>${x.s}</td></tr>`).join('')}</table>
+   ${points(lt,q.i)}
    <h3>Venues</h3>${L.v.map((id,i)=>{const v=STOPS[id];return`<div class="stop solo"><div><b>${v.n}</b><span>${v.fmt==='avg'?'Average':'Longest'}. ${v.t}</span></div><i>${i<q.i?ord(q.f[i]||8):i===q.i?'Next':''}</i></div>`}).join('')}
    ${trn.w[l]?`<p style="margin-top:10px">Your best season here: <strong>${ord(trn.w[l])}</strong>.</p>`:''}`);
   $('lgPlay').onclick=()=>{ac();playLeague(l)};$('skills').querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{trn.at=+e.dataset.l;save();tourSheet()})}
@@ -465,7 +480,7 @@ function tapCal(t){const a=((theta(t)%360)+360)%360,e=(a-180)/360*G.P*1000;if(Ma
   if(G.cal.length>=10){const v=G.cal.slice(2).sort((x,y)=>x-y);cal=clamp(Math.round((v[3]+v[4])/2),-120,120);save();menu();$('calRow').hidden=false;$('calMsg').textContent=Math.abs(cal)<8?'All set: your taps are right on the beat.':'All set: adjusted by '+Math.abs(cal)+' ms because you tap a touch '+(cal<0?'early':'late')+'.'}}
 function strike(r,t){G.ff=false;
   const q=Math.abs(r),smash=q<.35?1:q<1?lerp(1,.955,(q-.35)/.65):q<2?lerp(.955,.85,q-1):lerp(.85,.6,clamp(q-2,0,1.5)/1.5);
-  const v=G.mph*1.47*G.dr.v*smash*.4889,up=(G.dr.up-(q>2?3:0))*Math.PI/180,k=reds(),lim=k?5:3,curve=clamp(r,-lim,lim)*(1+T.REDWILD*k*G.dr.red)*G.dr.c*(1-T.CTRLUP*G.sk.c),side=(curve*1.2+rnd(-.35,.35))*Math.PI/180;
+  const v=G.mph*1.47*G.dr.v*smash*.4889,up=(G.dr.up+FL[G.el].up-(q>2?3:0))*Math.PI/180,k=reds(),lim=k?5:3,curve=clamp(r,-lim,lim)*(1+T.REDWILD*k*G.dr.red)*G.dr.c*(1-T.CTRLUP*G.sk.c),side=(curve*1.2+rnd(-.35,.35))*Math.PI/180+G.aim*AIM;
   G.b={x:0,y:.05,z:0,vx:v*Math.cos(up)*Math.sin(side),vy:v*Math.sin(up),vz:v*Math.cos(up)*Math.cos(side),spin:curve*.055+rnd(-.012,.012),hops:0,combo:0,pads:0,l:G.n,q:Math.abs(r),air:true,t:0,carry:0};
   G.r=r;G.smash=smash;G.ph='fly';G.strikeT=performance.now();G.peak=0;G.trail=[];G.tap=null;G.land=toLand(G.b);
   G.shake=calm?0:q<.35?7:4;
@@ -475,7 +490,7 @@ function strike(r,t){G.ff=false;
   $('live').hidden=false;$('liveS').textContent=Math.round(G.mph)+' mph'+(G.own?', '+G.dr.n+(G.dr.cost?'':' driver'):' swing')}
 
 /* ---------- ball flight (yards and seconds) ---------- */
-function air(b,dt){const wx=G.wind.cross*.4889*.55*G.dr.w,wz=G.wind.along*.4889*.55*G.dr.w,ux=b.vx-wx,uz=b.vz-wz,s=Math.hypot(ux,b.vy,uz),kd=.01745*G.V.air*.215*s,kl=.01745*G.V.air*.135*s*(b.hops?.15:1);
+function air(b,dt){const fw=.4889*.55*G.dr.w*FL[G.el].w,wx=G.wind.cross*fw,wz=G.wind.along*fw,ux=b.vx-wx,uz=b.vz-wz,s=Math.hypot(ux,b.vy,uz),kd=.01745*G.V.air*.215*s,kl=.01745*G.V.air*.135*s*(b.hops?.15:1);
   const h=Math.hypot(ux,uz)||1;
   b.vx+=(-kd*ux-kl*b.vy*ux/h+kl*b.spin*uz*1.5)*dt;b.vz+=(-kd*uz-kl*b.vy*uz/h)*dt;b.vy+=(-kd*b.vy+kl*h-10.73)*dt;
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt}
@@ -487,7 +502,7 @@ function bounce(b,now){
   const vh=Math.hypot(b.vx,b.vz),fall=-b.vy;let word='';
   const pad=G.pads.find(p=>Math.hypot(p.x-b.x,p.z-b.z)<7);
   const tap=G.tap,off=tap?Math.abs(tap.t-now):999,live=G.mode==='arcade'&&b.combo<T.HOPS&&!b.dead;
-  b.vy=Math.min(fall*.4,6.5)*(b.hops>1?.85:1);const keep=Math.min(.9,(b.hops===1?.62:.7)*G.dr.run*G.V.run);let k=keep;
+  b.vy=Math.min(fall*.4,6.5)*(b.hops>1?.85:1);const keep=Math.min(.9,(b.hops===1?.62:.7)*G.dr.run*FL[G.el].run*G.V.run);let k=keep;
   b.y=.001;
   if(live&&tap&&off<=T.GOODMS)boost(b,off<=T.PERFMS,tap.dir,vh);
   else{b.vx*=k;b.vz*=k;b.late={t:now,vh};if(live&&tap){say('Too early','#ffb0a0');b.late=null}}
@@ -518,33 +533,39 @@ function rest(){const b=G.b,inn=Math.abs(b.x)<=G.V.half,d=Math.max(0,Math.round(
     if(q.i>3){pay=pos===1?L.x*2:pos===2?L.x:0;G.swept=q.f.every(x=>x===1);trn.w[l]=Math.min(trn.w[l]||9,pos);if(pos<=UP&&l===trn.lv&&l<4){trn.lv++;trn.at=l+1;up=true}trn.s[l]=null;delete trn.s[l]}
     pts+=prize+pay;car+=prize+pay}}
   save();keepSet(!last);const won=award(),rec=last&&G.rec,good=inn&&(avg||d>was);hud();
-  const wide=Math.round(Math.abs(b.x)-G.V.half)||1,side=b.x<0?'left':'right';
+  const wide=Math.round(Math.abs(b.x)-G.V.half)||1,side=b.x<0?'left':'right';let end=null;
   let h=inn?d+' yards'+(avg?', in the grid':d>was?(was?', new longest':', in the grid'):''):(b.wet?(G.V.wat.t||'Splash')+'! ':'')+'Out '+side+' by '+wide+(wide===1?' yard':' yards'),p,btn;
-  if(!last){p=(inn?'':'It went '+d+' yards, but '+(avg?'scores 0. ':'it does not count. '))+'Carried '+Math.round(b.carry)+', ran '+Math.max(0,d-Math.round(b.carry))+', swing speed '+Math.round(G.mph)+' mph.';
-    if(tour)p+=place===1?` <strong>You lead ${tb[1].n} by ${S-tb[1].s}.</strong>`:` <strong>You are ${ord(place)}, ${tb[0].s-S} behind ${tb[0].n}.</strong>`;
+  if(!last){p=(inn?'':'It went '+d+' yards, but '+(avg?'counts as 0. ':'it does not count. '))+'Carried '+Math.round(b.carry)+', ran '+Math.max(0,d-Math.round(b.carry))+', swing speed '+Math.round(G.mph)+' mph.';
+    if(tour){const o=G.balls.filter(b=>!b.in).length;p=inn?'':avg?`It went ${d} yards, but counts as 0. `:`It went ${d} yards, but it does not count. `;
+      p+=`<strong>${place===1?'You lead':'You are '+ord(place)}${avg?', averaging '+S:L?', longest '+L:''}.</strong>${avg&&o&&inn?' '+(o===1?'The ball that went out counts':'The '+o+' that went out count')+' as 0.':''}`}
     else if(avg)p+=' Average so far: '+S+'.';else if(!L)p+=n===5?' Last ball and nothing in the grid yet.':' Nothing in the grid yet.';else if(d<=was||!inn)p+=' '+L+' is still your longest.';
-    p=`<p>${p}</p>`;btn=`<button class="go" id="nextBtn">${n===T.BALLS-1?'Last ball':'Next ball'}</button>`}
-  else{const li=G.balls.filter(b=>b.in).length,tail='Last ball: '+(inn?d+' yards':'out '+side)+'. '+(avg?yd(total)+' yards in all, ':'')+li+' of 6 in the grid.';h=!L?'No ball in the grid':avg?'Average: '+S+' yards':'Your longest: '+L+' yards';
-    if(tour){const over=q.i>3,nm=LG[e.lv].n,row=(x,i,a)=>`<tr class="${x.me?'me':over&&i<UP?'up':''}"><td>${i+1}</td><td>${x.n}</td><td>${x.s||(over?0:'No ball in')}</td>${a}</tr>`;
-      h=!over?(place===1?'You win at '+G.V.n+'!':'You finished '+ord(place)):e.lv===4&&pos===1?'World champion!':up?'Promoted!':pos===1?'League champion!':'Season over: '+ord(pos);
-      p=`<p>${over?'You were '+ord(place)+' at '+G.V.n+'. ':''}${tail} ${yd(prize+pay+G.earned)} points earned.${over?(up?` <strong style="color:var(--red)">You go up to the ${LG[e.lv+1].n} League.</strong>`:pos>UP&&e.lv<4&&e.lv===trn.lv?' <strong>The top two go up.</strong>':''):` <strong>League: ${ord(pos)} after ${q.i} of 4.</strong>`}</p><table class="lb">${over?lt.map((x,i)=>row(x,i,'')).join(''):tb.map((x,i)=>row(x,i,`<td class="pt">+${PTS[i]}</td>`)).join('')}</table>`;
-      btn=`<button class="go" id="nextBtn">${over?(up?'Next: '+STOPS[LG[e.lv+1].v[0]].n:'Play another season'):'Next: '+STOPS[LG[e.lv].v[q.i]].n}</button><div class="two"><button id="tourBtn2">${over?'Tour':'Table'}</button><button id="skBtn2">My kit</button><button id="menuBtn">Menu</button></div>`}
+    if(avg&&!inn&&b.l>8)p+=' Tip: fewer loads stay in more often, and here every ball counts.';
+    p=`<p>${p}</p>`+(tour?board(tb,avg,'After ball '+n+' of '+T.BALLS):'');btn=`<button class="go" id="nextBtn">${n===T.BALLS-1?'Last ball':'Next ball'}</button>`}
+  else{const li=G.balls.filter(b=>b.in).length,tail='Last ball: '+(inn?d+' yards':'out '+side)+'. '+(avg&&!tour?yd(total)+' yards in all, ':'')+li+' of 6 in the grid.';h=!L?'No ball in the grid':avg?'Average: '+S+' yards':'Your longest: '+L+' yards';
+    if(tour){const over=q.i>3,nm=LG[e.lv].n;
+      h=place===1?'You win at '+G.V.n+'!':'You finished '+ord(place);
+      p=`<p>${avg?'You averaged '+S+'. ':L?'Your longest was '+L+'. ':''}${tail} ${yd(prize+G.earned)} points earned.${over?'':` <strong>League: ${ord(pos)} after ${q.i} of 4.</strong>`}</p>`+board(tb,avg,G.V.n+' result',1);
+      const more=`<div class="two"><button id="tourBtn2">${over?'Tour':'League table'}</button><button id="skBtn2">My kit</button><button id="menuBtn">Menu</button></div>`;
+      btn=over?'<button class="go" id="seasonBtn">Final league table</button>':`<button class="go" id="nextBtn">Next: ${STOPS[LG[e.lv].v[q.i]].n}</button>`+more;
+      if(over)end={h:e.lv===4&&pos===1?'World champion!':up?'Promoted!':pos===1?'League champion!':'Season over: '+ord(pos),good:up||pos===1,
+        p:`<p>You finished ${ord(pos)} of 8 in the ${nm} League.${pay?' '+yd(pay)+' bonus points earned.':''}${up?` <strong style="color:var(--red)">You go up to the ${LG[e.lv+1].n} League.</strong>`:pos>UP&&e.lv<4&&e.lv===trn.lv?' <strong>The top two go up.</strong>':''}</p>${points(lt,4)}`,
+        btn:`<button class="go" id="nextBtn">${up?'Next: '+STOPS[LG[e.lv+1].v[0]].n:'Play another season'}</button>`+more}}
     else if(day){const left=3-dy[e.k].t;p=`<p>${rec?'Your best today. ':dy[e.k].b?'Your best today is '+dy[e.k].b+'. ':''}${tail} ${left?left+(left===1?' try':' tries')+' left.':'That was your last try.'} <strong id="lbPos"></strong></p>`;
       btn=(dy[e.k].b?'<button class="go" id="shareBtn">Share today\u2019s scores</button>':'')+`<div class="two"><button id="nextBtn">${left?'Try again':'Daily'}</button>${LB&&left?'<button id="boardBtn">Board</button>':''}<button id="menuBtn">Menu</button></div>`}
     else{p=`<p>${rec?'New personal best! ':''}${tail}${G.earned?' '+yd(G.earned)+' points earned.':''}${!rec&&best[bk()]?' Best ever: '+best[bk()]+'.':''}</p>`;btn=`<button class="go" id="nextBtn">Hit six more</button><div class="two"><button id="skBtn2">My kit</button><button id="swapBtn">Try ${G.mode==='pure'?'Arcade':'Pure'}</button><button id="menuBtn">Menu</button></div>`}}
-  if(won.length){p+=`<p style="color:var(--red)"><strong>${won.length>1?'Awards':'Award'} won: ${won.join(', ')}</strong></p>`;tone(784,.15,.2,'triangle');setTimeout(()=>tone(1175,.35,.2,'triangle'),130)}
-  const el=$('result');el.innerHTML=`<h2 class="${good||rec||place===1?'in':''}">${h}</h2>${p}${btn}`;
+  if(won.length){const w=`<p style="color:var(--red)"><strong>${won.length>1?'Awards':'Award'} won: ${won.join(', ')}</strong></p>`;if(end)end.p+=w;else p+=w;tone(784,.15,.2,'triangle');setTimeout(()=>tone(1175,.35,.2,'triangle'),130)}
+  const el=$('result'),show=(ok,h,x)=>{el.innerHTML=`<h2 class="${ok?'in':''}">${h}</h2>${x}`;G.restT=performance.now()};show(last&&tour?place<=3:good||rec||place===1,h,p+btn);
   el.hidden=false;$('live').hidden=true;G.msg=null;
   const on=(id,f)=>{if($(id))$(id).onclick=ev=>{if(performance.now()-G.restT>350)f(ev)}};
-  on('nextBtn',()=>!last?readyBall():tour?playLeague(trn.at):day?(dy[e.k].t<3&&dy.key===dayKey()?newSet('pure',null,{t:'day',k:e.k,key:dy.key}):(menu(),daySheet())):newSet(G.mode));
-  on('skBtn2',skills);on('swapBtn',()=>newSet(G.mode==='pure'?'arcade':'pure'));on('menuBtn',menu);on('tourBtn2',()=>{menu();tourSheet()});on('boardBtn',()=>{lbv.k=e.k;menu();daySheet();$('lb').scrollIntoView()});if(day){lbv.k=e.k;if(last)standing(e.k);else flush()}on('shareBtn',ev=>shareDay(ev.currentTarget||$('shareBtn')));
+  const wire=()=>{on('nextBtn',()=>!last?readyBall():tour?playLeague(trn.at):day?(dy[e.k].t<3&&dy.key===dayKey()?newSet('pure',null,{t:'day',k:e.k,key:dy.key}):(menu(),daySheet())):newSet(G.mode));
+  on('skBtn2',skills);on('swapBtn',()=>newSet(G.mode==='pure'?'arcade':'pure'));on('menuBtn',menu);on('tourBtn2',()=>{menu();tourSheet()})};wire();on('seasonBtn',()=>{show(end.good,end.h,end.p+end.btn);wire();if(end.good)cheer(2)});on('boardBtn',()=>{lbv.k=e.k;menu();daySheet();$('lb').scrollIntoView()});if(day){lbv.k=e.k;if(last)standing(e.k);else flush()}on('shareBtn',ev=>shareDay(ev.currentTarget||$('shareBtn')));
   if(last&&tour&&place<=3)cheer(2-place*.3);else if(good)cheer(rec?1.4:.8);else if(!inn)b.wet||tone(300,.5,.2,'sawtooth',.5)}
 
 /* ---------- drawing: low resolution scene ---------- */
 const pj=(x,y,z)=>{const d=z-cam.z;if(d<1)return null;const k=F/d;return{x:SW/2+(x-cam.x)*k,y:HOR+(cam.y-y)*k,k,d}};
 const shore=(V,z)=>V.half+18+2.5*Math.sin(z*.045)+1.5*Math.sin(z*.13);
 function ground(now){const V=G.V,N=V.neon,A=V.wat;
-  for(let y=HOR+1;y<SH;y++){const d=F*cam.y/(y-HOR),z=cam.z+d,k=F/d,b=Math.floor(z/10)&1,far=clamp((d-120)/420,0,1),l=SW/2+(-G.V.half-cam.x)*k,r=SW/2+(G.V.half-cam.x)*k;
+  for(let y=HOR+1;y<SB;y++){const d=F*cam.y/(y-HOR),z=cam.z+d,k=F/d,b=Math.floor(z/10)&1,far=clamp((d-120)/420,0,1),l=SW/2+(-G.V.half-cam.x)*k,r=SW/2+(G.V.half-cam.x)*k;
     c.fillStyle=far>.55?V.rough[2]:V.rough[1-b];c.fillRect(0,y,SW,1);
     if(A){const e=shore(V,z),x=Math.round(SW/2+(A.s*e-cam.x)*k),bw=Math.max(1,Math.round(2.2*k)),R=A.s>0;if(R?x<SW:x>0){c.fillStyle=A.c[Math.floor(z/6)&1];c.fillRect(R?x:0,y,R?SW-x:x,1);c.fillStyle=A.b;c.fillRect(R?x-bw:x,y,bw,1);
       const q=Math.floor(z*(d<120?1.4:.4)),X=A.s*(e+4+hash(q)*90)+(calm?0:Math.sin(now/900+q)*2.5);if(hash(q+7)>.35){c.fillStyle=A.g;c.fillRect(SW/2+(X-cam.x)*k|0,y,Math.max(1,(2+hash(q+3)*4)*k)|0,1)}}}
@@ -570,6 +591,8 @@ function props(now){
     c.globalAlpha=.3+.12*Math.sin(now/200);c.fillStyle='#ffe98a';c.fillRect(q.x-Math.max(1,r*.35)|0,q.y-26*q.k-6|0,Math.max(2,r*.7)|0,26*q.k+6|0);c.globalAlpha=1;
     for(const[m,col]of[[1,'#0e2a19'],[.85,'#ffd23e'],[.5,'#c8202b']]){c.fillStyle=col;const n=Math.max(1,Math.round(ry*m));for(let j=-n;j<=n;j++){const w=Math.round(r*m*Math.sqrt(1-(j/(n+.5))**2));c.fillRect(Math.round(q.x)-w,Math.round(q.y)+j,w*2+1,1)}}}]);
   G.balls.forEach((b,i)=>{if(b.in&&!(G.ph==='result'&&i===G.balls.length-1))L.push([b.d,()=>{const q=pj(b.x,0,b.d);if(!q)return;const h=Math.max(5,4*q.k)|0,x=q.x|0,y=q.y|0,m=b.d===longest(),N=G.V.neon;c.fillStyle=N?'#2ff3ff':'#fbfcf7';c.fillRect(x,y-h,Math.max(1,q.k*.15)|0,h);c.fillStyle=m?(N?'#ff3fd0':'#c8202b'):N?'#d8ff3a':'#fbfcf7';c.fillRect(x+1,y-h,Math.max(3,h*.6)|0,Math.max(2,h*.4)|0)}])});
+  if(G.ph==='swing'){const t=G.aim*5/400,col=V.neon?'#d8ff3a':'#ffd23e';for(let z=330;z>=24;z-=z>120?16:9){const a=pj(z*t,0,z),e=pj((z-4)*t,0,z-4);if(a&&e){const w=Math.max(1,Math.round(.7*a.k)),h=Math.max(1,Math.round(e.y-a.y));c.fillStyle='#0e2a19';c.fillRect((a.x-w/2|0)-1,a.y|0,w+2,h+1);c.fillStyle=col;c.fillRect(a.x-w/2|0,a.y|0,w,h)}}
+    L.push([330,()=>{const q=pj(330*t,0,330);if(!q)return;const x=Math.round(q.x),y=q.y|0;c.fillStyle='#0e2a19';c.fillRect(x-1,y-15,3,16);c.fillRect(x-5,y-18,11,7);c.fillStyle=col;c.fillRect(x,y-14,1,14);c.fillRect(x-4,y-17,9,5)}])}
   L.sort((a,b)=>b[0]-a[0]).forEach(a=>a[1]());
   if(V.d&&!calm){c.fillStyle=V.d.c;for(let i=0;i<V.d.n;i++){const v=V.d.v*(1+hash(i+9)*.8),y=((hash(i)*SH+now*v)%SH+SH)%SH,x=(hash(i+50)*SW+Math.sin(now/1100+i)*9+now*.006)%SW;c.fillRect(x|0,y|0,1+(i%3===0),1+(i%3===0))}}
   if(G.V.rain&&!calm){c.fillStyle='#cfe0e688';for(let i=0;i<60;i++){const y=(hash(i)*SH+now*.42*(1+hash(i+9)*.4))%SH,x=(hash(i+50)*SW+y*.18)%SW;c.fillRect(x|0,y|0,1,5)}}}
@@ -664,11 +687,12 @@ function frame(now){
     const q=G.trail[G.trail.length-1];if(!q||Math.hypot(b.x-q.x,b.y-q.y,b.z-q.z)>3)G.trail.push({x:b.x,y:b.y,z:b.z,h:b.combo});if(G.trail.length>200)G.trail.shift();
     $('liveD').textContent=Math.max(0,Math.round(b.z));if(b.t>1.200)$('liveS').textContent=Math.abs(b.x)>G.V.half?'Outside the grid':b.hops?'In the grid':'Yards';
   }
+  const am=$('aim'),amOn=G.ph==='swing'&&!G.n&&$('sheet').hidden;if(am.hidden===amOn)am.hidden=!amOn;
   const ffOn=G.ph==='fly'&&G.b&&G.b.t>.55&&(G.mode==='pure'||G.b.dead||G.b.combo>=T.HOPS||!G.b.air&&!G.b.late||G.landIn>1.4),fb=$('ff');if(fb.hidden===ffOn)fb.hidden=!ffOn;if(ffOn){const cl=(G.mode==='arcade'?'arc':'')+(Math.abs(G.b.air?G.land.x:G.b.x)>G.V.half?' out':'');if(fb.className!==cl)fb.className=cl;if(fb.getAttribute('aria-pressed')!==String(!!G.ff))fb.setAttribute('aria-pressed',!!G.ff)}
   if((G.ph==='fly'||G.ph==='result')&&G.b){const b=G.b,go=clamp((b.t-1)/1.500,0,1),k=1-Math.exp(-dt*(2+5*go)*(G.ff?3:1));
     if(go>0){cam.z=lerp(cam.z,b.z-19,k);cam.x=lerp(cam.x,b.x*.92,k);cam.y=lerp(cam.y,b.y*.94+(b.hops?6.5:5),k)}}
   let sx=0,sy=0;if(G.shake>.3){sx=rnd(-1,1)*G.shake;sy=rnd(-1,1)*G.shake;G.shake*=.86}
-  c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.fillStyle=G.V.rough[1];c.fillRect(0,0,SW,SH);c.translate(Math.round(sx),Math.round(sy));
+  c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.fillStyle=G.V.rough[1];c.fillRect(0,0,SW,SB);c.translate(Math.round(sx),Math.round(sy));
   c.drawImage(SKY,0,0);ground(now);props(now);
   golfer(now);ballDraw(now);
   G.fx=G.fx.filter(f=>{f.l-=dt;if(f.w){f.vy-=14*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;const p=pj(f.x,Math.max(0,f.y),f.z);if(p){c.fillStyle=f.c;c.fillRect(p.x|0,p.y|0,2,2)}}else{f.vy+=220*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;c.fillStyle=f.c;c.fillRect(f.x|0,f.y|0,2,2)}return f.l>0});
@@ -677,16 +701,16 @@ function frame(now){
 /* ---------- input ---------- */
 const tap=(ts,x)=>{const n=performance.now(),t=(Math.abs(n-ts)<250?ts:n)-T.LATENCY-(G.ph==='cal'?0:cal);ac();if(G.ph==='cal')tapCal(t);else if(G.ph==='swing')tapSwing(t);else if(G.ph==='fly')tapFly(t,x)};
 ov.addEventListener('pointerdown',e=>{e.preventDefault();tap(e.timeStamp,e.clientX)});
-addEventListener('keydown',e=>{if(e.repeat||!$('menu').hidden||!$('sheet').hidden)return;const x={ArrowLeft:0,ArrowRight:W,' ':W/2,Enter:W/2}[e.key];if(x===undefined)return;if(G.ph==='result'){if(e.target.tagName!=='BUTTON'&&x===W/2)$('nextBtn').click();return}e.preventDefault();tap(e.timeStamp,x)});
+addEventListener('keydown',e=>{if(e.repeat&&!e.key.startsWith('Arrow')||!$('menu').hidden||!$('sheet').hidden)return;const x={ArrowLeft:0,ArrowRight:W,' ':W/2,Enter:W/2}[e.key];if(G.ph==='swing'&&!G.n&&e.key.startsWith('Arrow')){e.preventDefault();const v={ArrowUp:1,ArrowDown:-1}[e.key];return v?setAim(0,clamp(G.el+v,-1,1)):setAim(e.key==='ArrowLeft'?-1:1)}if(e.target.closest&&e.target.closest('#aim')&&G.ph==='swing')return;if(x===undefined)return;if(G.ph==='menu'){if($('introBtn')&&!$('result').hidden&&e.target.tagName!=='BUTTON'&&x===W/2)$('introBtn').click();return}if(G.ph==='result'){if(e.target.tagName!=='BUTTON'&&x===W/2)$('nextBtn').click();return}e.preventDefault();tap(e.timeStamp,x)});
 addEventListener('touchend',()=>ac(),{passive:true});
-$('ff').onclick=e=>{e.currentTarget.blur();fast()};$('pureBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('pure')};$('arcBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('arcade')};
+$('aimL').onclick=()=>setAim(-1);$('aimR').onclick=()=>setAim(1);$('aim').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setAim(0,+b.dataset.e));$('ff').onclick=e=>{e.currentTarget.blur();fast()};$('pureBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('pure')};$('arcBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('arcade')};
 for(const[id,f]of[['kitS','std'],['kitO','own']])$(id).onclick=()=>{kit=f;save();menuText()};
 $('skBtn').onclick=skills;$('recBtn').onclick=records;$('howBtn').onclick=()=>{$('calRow').hidden=$('how').hidden=!$('how').hidden};$('calBtn').onclick=()=>{ac();startCal()};
 for(const[id,f]of[['fmtL','long'],['fmtA','avg']])$(id).onclick=()=>{fmt=f;save();menuText()};
 $('homeBtn').onclick=e=>{e.currentTarget.blur();menu()};$('sndBtn').onclick=()=>{sound=!sound;save();menuText()};$('tourBtn').onclick=()=>{ac();tourSheet()};$('dayBtn').onclick=()=>{ac();daySheet()};
 addEventListener('resize',()=>{size();if(G.ph!=='fly'&&G.ph!=='result')cam.y=teeH()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.ph==='swing')readyBall()});
-window.LD={PR,shore,STOPS,LG,PTS,ladder,season,trn,rivals,table,daily,dayKey,newSet,AW,AWD,award,pack,best,SK,DRV,step,G,T,theta,toLand,hitZone,strike,readyBall};
+window.LD={FL,AIM,setAim,PR,shore,STOPS,LG,PTS,ladder,season,trn,rivals,table,daily,dayKey,newSet,AW,AWD,award,pack,best,SK,DRV,step,G,T,theta,toLand,hitZone,strike,readyBall};
 award();size();{let k;try{k=localStorage.longdriveSet}catch(e){}menu();if(k)try{localStorage.longdriveSet=k}catch(e){}}const dared=readDare();requestAnimationFrame(frame);
 const hot=window.claude?.hot,start=d=>{if(d&&d.mode&&d.balls&&d.balls.length<T.BALLS)newSet(d.mode,d)};
 hot?.snapshot?.(()=>G.ph==='menu'?{}:setNow());
