@@ -84,6 +84,7 @@ h1 span+span i{background-color:var(--red)}
       <li><i></i><span><strong>Tap at the ball</strong> to hit, whenever you dare. Early goes left, late goes right.</span></li>
       <li><i></i><span><strong>Going past max?</strong> Four red loads add even more, but a miss goes wild.</span></li>
     </ul>
+    <div id="calRow" hidden><button class="quiet" id="calBtn" style="margin:0 0 6px">Set my timing (ten taps)</button><p class="note" id="calMsg" role="status">Feels early or late? This lines the game up with your phone.</p></div>
     <div class="fmt" role="radiogroup" aria-label="Scoring"><button role="radio" id="fmtL">Longest</button><button role="radio" id="fmtA">Average</button></div>
     <p class="note" id="fmtNote"></p>
     <div class="fmt" id="kitRow" role="radiogroup" aria-label="Kit"><button role="radio" id="kitS">Standard kit</button><button role="radio" id="kitO">My kit</button></div>
@@ -104,7 +105,7 @@ const T={
   LOADZONE:34, HITZONE:28, SHRINK:.905, // half width in degrees, and how much each load shrinks it
   RED:8, REDSHRINK:.9, REDWILD:.125, REDMISS:12, // loads after the 8th are red: smaller target, and misses curve this much more per load
   SPEEDUP:.025, TIMEUP:.05, CTRLUP:.04, COST:1000, COSTUP:500, TOP:10, // skills: effect per level, price in points
-  LATENCY:18,                      // ms allowed for screen delay
+  LEAD:16, LATENCY:0,              // ms: draw the marker where it will be when the screen shows it, and judge taps at the moment they happen
   HOP:13, HOPFADE:.86, HOPS:5, PERFMS:70, GOODMS:150
 };
 /* drivers: v ball speed, z target size, c curve on a miss, p seconds per swing, g speed per load, up launch angle, w wind effect, run bounce and roll, red and rs how wild and how small red loads get */
@@ -128,17 +129,17 @@ function size(){W=innerWidth;H=innerHeight;px=Math.max(2,Math.round(H/420));SW=M
   HOR=Math.round(SH*.37);F=SH*.48;BALLROW=Math.round(SH*.85);R=Math.min(62,SW*.37)*px;makeSky()}
 
 /* ---------- storage and sound ---------- */
-const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0},AWD={};let car=0;let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
+const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0},AWD={};let car=0,cal=0;let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
 const worth=(p,k,o)=>p+Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0)+o.reduce((t,i)=>t+DRV[i].cost,0);
 /* takes in a saved game: keeps the better of each best, and whichever kit has more earned in it */
-function take(s){const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
+function take(s,here){if(here)cal=clamp(Math.round(+s.cal)||0,-120,120);const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
   for(const k of['pure','arcade'])for(const o of['','Own'])if(!n(s[k+'Tot'+o])&&n(s[k+'Avg'+o]))best[k+'Tot'+o]=Math.max(best[k+'Tot'+o],n(s[k+'Avg'+o])*6); // saves from before totals were kept
   const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])];
   if(worth(n(s.pts),sk,ow)>=worth(pts,SK,owned)){pts=n(s.pts);Object.assign(SK,sk);owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
   car=Math.max(car,n(s.car),worth(pts,SK,owned));for(const k in s.aw||{})if(s.aw[k])AWD[k]=1;
   fmt=s.fmt==='avg'?'avg':'long';steered=Math.max(steered,n(s.steered));sound=s.sound!==false}
-const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD});
-try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'))}catch(e){}
+const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal});
+try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'),true)}catch(e){}
 const save=()=>{try{localStorage.setItem('longdrive',JSON.stringify(pack()))}catch(e){}};
 let AC;const ac=()=>{if(!sound)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC}catch(e){return null}};
 function tone(f,d,g,type,slide){const a=ac();if(!a)return;const s=a.createOscillator(),v=a.createGain(),t=a.currentTime;s.type=type||'sine';s.frequency.setValueAtTime(f,t);if(slide)s.frequency.exponentialRampToValueAtTime(f*slide,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(v);v.connect(a.destination);s.start();s.stop(t+d+.02)}
@@ -174,6 +175,7 @@ const cam={x:0,y:9,z:-9};
 const teeH=()=>(BALLROW-HOR)*9/F;
 const reds=()=>Math.max(0,G.n-T.RED),wide=()=>1+T.TIMEUP*G.sk.t;
 const hitZone=()=>T.HITZONE*T.SHRINK**G.n*T.REDSHRINK**(reds()*G.dr.rs)*wide()*G.dr.z,loadZone=()=>Math.min(50,T.LOADZONE*(.5+.5*T.SHRINK**G.n)*wide());
+const seen=now=>theta(now+T.LEAD); // where the marker appears on screen
 const theta=t=>G.th0+(t-G.t0)/1000*360/G.P;
 const say=(t,col,y)=>{G.msg={t,col:col||'#fff',at:performance.now(),y:y||0}};
 function newSet(mode,keep){G.mode=mode;G.fmt=keep?keep.fmt||'long':fmt;G.own=keep?!!keep.own:kit==='own';G.sk=G.own?{...SK}:{s:0,t:0,c:0};G.dr=G.own?DRV[drv]:DRV[0];G.earned=0;G.rec=false;G.balls=keep?keep.balls:[];G.wind=keep?keep.wind:{along:Math.round(rnd(-10,14)),cross:Math.round(rnd(-9,9))};
@@ -186,12 +188,12 @@ function windText(){const a=G.wind.along,x=G.wind.cross,q=[];if(a)q.push(Math.ab
 function hud(){const L=longest();$('signA').textContent=(G.fmt==='avg'&&G.balls.length?'Average '+average():(G.mode==='pure'?'Pure':'Arcade')+', '+(G.balls.length<T.BALLS?'ball '+(G.balls.length+(G.ph==='result'?0:1))+' of '+T.BALLS:'all six hit'));$('signB').textContent=windText();
   $('tiles').innerHTML=Array.from({length:T.BALLS},(_,i)=>{const b=G.balls[i];return b?`<i class="${b.in?(b.d===L&&G.fmt!=='avg'?'best':'done'):'out'}">${b.in?b.d:G.fmt==='avg'?'0':'Out'}</i>`:`<i class="${i===G.balls.length?'now':''}"></i>`}).join('');
   $('sndBtn').setAttribute('aria-pressed',sound);$('sndOn').style.display=sound?'':'none';$('sndOff').style.display=sound?'none':''}
-function menu(){G.ph='menu';G.b=null;G.trail=[];G.fx=[];G.pads=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('menu').hidden=false;$('hud').hidden=true;$('how').hidden=played();menuText()}
+function menu(){G.ph='menu';G.b=null;G.trail=[];G.fx=[];G.pads=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('menu').hidden=false;$('hud').hidden=true;$('how').hidden=played();$('calRow').hidden=$('how').hidden;menuText()}
 const cost=k=>T.COST+T.COSTUP*SK[k],played=()=>pts>0||Object.values(SK).some(Boolean)||Object.values(best).some(Boolean);
 const canBuy=()=>Object.keys(SK).some(k=>SK[k]<T.TOP&&cost(k)<=pts)||DRV.some((d,i)=>!owned.includes(i)&&d.cost<=pts);
 function menuText(){const a=fmt==='avg',own=kit==='own',x=(a?'Avg':'')+(own?'Own':'');for(const[id,k]of[['bestP','pure'],['bestA','arcade']])$(id).textContent=best[k+x]?'Best '+best[k+x]+'y':'';
   $('fmtL').setAttribute('aria-checked',!a);$('fmtA').setAttribute('aria-checked',a);$('kitS').setAttribute('aria-checked',!own);$('kitO').setAttribute('aria-checked',own);
-  const old=played();$('kitRow').hidden=$('howBtn').parentNode.hidden=!old;if(!old)$('how').hidden=false;
+  const old=played();$('kitRow').hidden=$('howBtn').parentNode.hidden=!old;if(!old)$('how').hidden=$('calRow').hidden=false;
   $('skBtn').className=canBuy()?'dot':'';
   $('fmtNote').textContent=a?'All six balls count. Miss the grid and that ball scores 0.':'Six balls. Only your longest in the grid counts.'}
 const SKT=[['s','Speed',n=>'+'+Math.round(n*T.SPEEDUP*1000)/10+'% speed from every load'],['t','Timing',n=>'Targets '+Math.round(n*T.TIMEUP*100)+'% bigger'],['c','Control',n=>'Misses curve '+Math.round(n*T.CTRLUP*100)+'% less']];
@@ -251,6 +253,11 @@ function tapSwing(t){
     tone(330*1.122**G.n,.14,.25,'triangle');if(perf)tone(660*1.122**G.n,.2,.14);noise(.12,900+G.n*180,.8,.2)
   }else{G.mph=Math.max(T.START,G.mph-(reds()?T.REDMISS:T.MISS));say(dTop<0?'Too early':'Too late','#ffb0a0');tone(140,.18,.25,'sawtooth',.7)}
 }
+/* timing setup: ten taps at the top, and the middle error becomes this phone's offset */
+function startCal(){G.ph='cal';G.cal=[];G.n=0;G.mph=T.START;G.P=1.3;G.th0=30;G.t0=performance.now();G.msg=null;G.dr=DRV[0];G.sk={s:0,t:0,c:0};$('menu').hidden=true}
+function tapCal(t){const a=((theta(t)%360)+360)%360,e=(a-180)/360*G.P*1000;if(Math.abs(e)>220)return;
+  G.cal.push(e);G.pulse=performance.now();tone(520,.08,.2,'triangle');
+  if(G.cal.length>=10){const v=G.cal.slice(2).sort((x,y)=>x-y);cal=clamp(Math.round((v[3]+v[4])/2),-120,120);save();menu();$('calRow').hidden=false;$('calMsg').textContent=Math.abs(cal)<8?'All set: your taps are right on the beat.':'All set: adjusted by '+Math.abs(cal)+' ms because you tap a touch '+(cal<0?'early':'late')+'.'}}
 function strike(r,t){
   const q=Math.abs(r),smash=q<.35?1:q<1?lerp(1,.955,(q-.35)/.65):q<2?lerp(.955,.85,q-1):lerp(.85,.6,clamp(q-2,0,1.5)/1.5);
   const v=G.mph*1.47*G.dr.v*smash*.4889,up=(G.dr.up-(q>2?3:0))*Math.PI/180,k=reds(),lim=k?5:3,curve=clamp(r,-lim,lim)*(1+T.REDWILD*k*G.dr.red)*G.dr.c*(1-T.CTRLUP*G.sk.c),side=(curve*1.2+rnd(-.35,.35))*Math.PI/180;
@@ -338,7 +345,7 @@ const KEY=[{h:[13,-25],a:52,l:29},{h:[15,-35],a:-55,l:26},{h:[-5,-51],a:-148,l:1
 function golfer(now){
   if(cam.z>-3)return;
   let i=0,f=0,turn=0;
-  if(G.ph==='swing'){const a=((theta(now)%360)+360)%360,amp=.55+.45*Math.min(1,G.n/2);let p=a<180?a/180:(360-a)/180;p=(p<.5?2*p*p:1-2*(1-p)**2)*amp;turn=p;p*=2;i=Math.min(1,p|0);f=p-i}
+  if(G.ph==='swing'||G.ph==='cal'){const a=((seen(now)%360)+360)%360,amp=.55+.45*Math.min(1,G.n/2);let p=a<180?a/180:(360-a)/180;p=(p<.5?2*p*p:1-2*(1-p)**2)*amp;turn=p;p*=2;i=Math.min(1,p|0);f=p-i}
   else if(G.ph==='fly'){const e=clamp((now-G.strikeT)/260,0,1);i=3;f=1-(1-e)**2;turn=-f}
   else if(G.ph==='menu'){const p=(1-Math.cos(now/900))*.04;f=p*2}
   const A=KEY[i],B=KEY[i+1]||A,hx=lerp(A.h[0],B.h[0],f),hy=lerp(A.h[1],B.h[1],f),an=lerp(A.a,B.a,f)*Math.PI/180,ln=lerp(A.l,B.l,f);
@@ -366,7 +373,7 @@ function golfer(now){
   c.drawImage(gA,Math.round(X),Math.round(Y),Math.round(GW*m),Math.round(GH*m));
 }
 function ballDraw(now){
-  if(G.ph==='swing'||G.ph==='menu'){const x=SW>>1;c.fillStyle='#e8a13c';c.fillRect(x-1,BALLROW+1,2,4);c.fillStyle='#12181c';c.fillRect(x-3,BALLROW-4,6,6);c.fillStyle='#fff';c.fillRect(x-2,BALLROW-3,4,4);return}
+  if(G.ph==='swing'||G.ph==='menu'||G.ph==='cal'){const x=SW>>1;c.fillStyle='#e8a13c';c.fillRect(x-1,BALLROW+1,2,4);c.fillStyle='#12181c';c.fillRect(x-3,BALLROW-4,6,6);c.fillStyle='#fff';c.fillRect(x-2,BALLROW-3,4,4);return}
   const b=G.b;if(!b)return;let pr=null;
   G.trail.forEach((t,i)=>{const p=pj(t.x,t.y,t.z);if(p&&pr&&p.d>2){pix(c,pr.x,pr.y,p.x,p.y,p.d<40?2:1,t.h>1?'#ffd23e':G.trail.length-i<8?'#fff':'#ff6a5e')}pr=p&&p.d>2?p:null});
   const g=pj(b.x,0,b.z),p=pj(b.x,b.y,b.z);if(!p)return;const r=clamp(Math.round(p.k*.17),2,6);
@@ -378,13 +385,14 @@ const FN='"Barlow Condensed",Barlow,sans-serif';
 function word(t,x,y,s,col){o.font=`700 ${s}px ${FN}`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=s*.2;o.strokeStyle='#0e2a19';o.strokeText(t,x,y);o.fillStyle=col;o.fillText(t,x,y)}
 function ring(now){
   const cx=(SW/2)*px,cy=(BALLROW-4)*px-R-13,A=d=>(d+90)*Math.PI/180,arc=(a,b,w,col)=>{o.beginPath();o.arc(cx,cy,R,A(a),A(b));o.lineWidth=w;o.strokeStyle=col;o.stroke()};
-  const lz=loadZone(),hz=hitZone(),th=theta(now),full=G.n>=T.GAIN.length;
+  const lz=loadZone(),hz=hitZone(),th=seen(now),full=G.n>=T.GAIN.length;
   o.lineCap='butt';const k=reds(),hotr=G.n>=T.RED,base=k?(k&&(now/160|0)%2&&!calm?'#6d1018':'#8c1620'):'#214a30';arc(0,360,20,'#0e2a19');arc(0,360,14,base);
   if(!full){arc(180-lz,180+lz,14,hotr?'#d9622b':'#c79a12');arc(180-lz*.33,180+lz*.33,14,'#ffd23e')}
   arc(-hz*2,hz*2,14,'#e07a3a');arc(-hz,hz,14,k?'#ff5a52':'#c8202b');arc(-hz*.35,hz*.35,14,'#fff');
   const pu=G.pulse?clamp(1-(now-G.pulse)/280,0,1):0;if(pu){o.globalAlpha=pu;arc(0,360,4+26*(1-pu),'#ffd23e');o.globalAlpha=1}
   for(let i=7;i>=0;i--){const a=A(th-i*(2+G.n*1.1)),x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;o.globalAlpha=i?.32-.035*i:1;o.beginPath();o.arc(x,y,i?10-i*.6:12,0,7);o.fillStyle='#fff';o.fill();if(!i){o.lineWidth=4;o.strokeStyle='#0e2a19';o.stroke()}}o.globalAlpha=1;
   word(full?'Flat out: hit it':hotr?'Red load':'Load',cx,cy-R-25,22,hotr?'#ff8a7a':'#ffd23e');word('Hit',cx+R*.0,cy+R+44,22,'#fff');
+  if(G.ph==='cal'){word(10-G.cal.length,cx+R*.42,cy-R*.18,46+pu*8,'#fff');word('to go',cx+R*.42,cy+R*.14,18,'#fff');return}
   const s=Math.round(G.mph),z=pu*8;word(s,cx+R*.42,cy-R*.18,46+z,k?'#ff8a7a':G.n>5?'#ffd23e':'#fff');word('mph',cx+R*.42,cy+R*.14,18,'#fff')}
 const msgY=()=>Math.min(H*.37,(BALLROW-4)*px-R*2-72);
 /* the three landing buttons: they fill the bottom of the screen, but a tap anywhere in that third counts */
@@ -396,8 +404,9 @@ function pads(now){const b=G.b,h=Math.min(150,H*.19),y=H-h-14,near=b.air&&G.land
     o.font=`700 21px ${FN}`;o.textAlign='center';o.textBaseline='middle';o.fillStyle='#0e2a19';o.fillText(d<0?'Left':d>0?'Right':'Straight',cx,y+h-21);o.globalAlpha=1})}
 function over(now){
   o.setTransform(DPR,0,0,DPR,0,0);o.clearRect(0,0,W,H);
+  if(G.ph==='cal'){ring(now);word('Tap each time it reaches the top',W/2,msgY(),26,'#fff')}
   if(G.ph==='swing'){ring(now);if(!best.pure&&!best.arcade&&!G.balls.length&&!G.msg)word(G.n?'Load again, or tap at the ball':'Tap when it reaches the top',W/2,msgY(),24,'#fff')}
-  if(G.ph==='fly'&&G.mode==='arcade'&&G.b.air&&G.b.combo<T.HOPS&&G.landIn<1){const p=pj(G.land.x,0,G.land.z);if(p){const x=clamp(p.x*px,40,W-40),y=Math.min(p.y*px,H-60),k=clamp(G.landIn/.8,0,1),hit=G.landIn*1000<T.PERFMS;
+  if(G.ph==='fly'&&G.mode==='arcade'&&G.b.air&&G.b.combo<T.HOPS&&G.landIn<1){const p=pj(G.land.x,0,G.land.z);if(p){const x=clamp(p.x*px,40,W-40),y=Math.min(p.y*px,H-60),k=clamp((G.landIn-T.LEAD/1000)/.8,0,1),hit=G.landIn*1000<T.PERFMS;
       o.lineWidth=5;o.strokeStyle='#0e2a19';o.beginPath();o.arc(x,y,17,0,7);o.stroke();o.lineWidth=3;o.strokeStyle='#ffd23e';o.stroke();
       if(!G.tap){o.lineWidth=5;o.strokeStyle=hit?'#ffd23e':'#fff';o.beginPath();o.arc(x,y,17+k*80,0,7);o.stroke()}}
     if(steered<3&&!G.tap&&G.landIn<.9)word(G.land.x>12?'Tap Left as the ring closes':G.land.x<-12?'Tap Right as the ring closes':'Tap a button as the ring closes',W/2,H*.3,25,'#fff')}
@@ -408,8 +417,8 @@ function over(now){
 let last=performance.now(),acc=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-  if(G.ph==='swing'){const th=theta(now-0),rev=Math.floor(th/360),a=th-rev*360,half=Math.floor((th)/180);
-    if(half!==G.tick){G.tick=half;if(half&1)tone(520+G.n*35,.05,.12,'square');else if(th>300)tone(260+G.n*18,.06,.16,'square')}
+  if(G.ph==='swing'){const th=theta(now-0),rev=Math.floor(th/360),a=th-rev*360,tk=theta(now+clamp((AC&&AC.outputLatency||.02)*1000,0,250)),half=Math.floor(tk/180);
+    if(half!==G.tick){G.tick=half;if(half&1)tone(520+G.n*35,.05,.12,'square');else if(tk>300)tone(260+G.n*18,.06,.16,'square')}
     if(a>180+loadZone()+12&&G.seen!==rev){G.seen=rev;if(G.loadRev!==rev&&G.n){G.mph=Math.max(T.START,G.mph-T.BLEED);say('Losing speed','#ffb0a0')}}}
   if(G.ph==='fly'){const b=G.b;G.landIn=b.air?Math.max(0,G.land.t-(b.lt||0)):9;
     let sp=b.hops?1:1.65;if(!b.hops&&G.landIn<1.300)sp=lerp(1,1.65,clamp((G.landIn-.8)/.5,0,1));
@@ -428,16 +437,16 @@ function frame(now){
   over(now)}
 
 /* ---------- input ---------- */
-const tap=(ts,x)=>{const n=performance.now(),t=(Math.abs(n-ts)<250?ts:n)-T.LATENCY;ac();if(G.ph==='swing')tapSwing(t);else if(G.ph==='fly')tapFly(t,x)};
+const tap=(ts,x)=>{const n=performance.now(),t=(Math.abs(n-ts)<250?ts:n)-T.LATENCY-(G.ph==='cal'?0:cal);ac();if(G.ph==='cal')tapCal(t);else if(G.ph==='swing')tapSwing(t);else if(G.ph==='fly')tapFly(t,x)};
 ov.addEventListener('pointerdown',e=>{e.preventDefault();tap(e.timeStamp,e.clientX)});
 addEventListener('keydown',e=>{if(e.repeat||!$('menu').hidden||!$('sheet').hidden)return;const x={ArrowLeft:0,ArrowRight:W,' ':W/2,Enter:W/2}[e.key];if(x===undefined)return;if(G.ph==='result'){if(e.target.tagName!=='BUTTON'&&x===W/2)$('nextBtn').click();return}e.preventDefault();tap(e.timeStamp,x)});
 addEventListener('touchend',()=>ac(),{passive:true});
 $('pureBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('pure')};$('arcBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('arcade')};
 for(const[id,f]of[['kitS','std'],['kitO','own']])$(id).onclick=()=>{kit=f;save();menuText()};
-$('skBtn').onclick=skills;$('recBtn').onclick=records;$('howBtn').onclick=()=>{$('how').hidden=!$('how').hidden};
+$('skBtn').onclick=skills;$('recBtn').onclick=records;$('howBtn').onclick=()=>{$('calRow').hidden=$('how').hidden=!$('how').hidden};$('calBtn').onclick=()=>{ac();startCal()};
 for(const[id,f]of[['fmtL','long'],['fmtA','avg']])$(id).onclick=()=>{fmt=f;save();menuText()};
 $('homeBtn').onclick=e=>{e.currentTarget.blur();menu()};$('sndBtn').onclick=e=>{e.currentTarget.blur();sound=!sound;save();hud()};
-addEventListener('resize',()=>{size();if(G.ph==='swing'||G.ph==='menu')cam.y=teeH()});
+addEventListener('resize',()=>{size();if(G.ph!=='fly'&&G.ph!=='result')cam.y=teeH()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.ph==='swing')readyBall()});
 window.LD={AW,AWD,award,pack,best,SK,DRV,step,G,T,theta,toLand,hitZone,strike,newSet,readyBall};
 award();size();menu();requestAnimationFrame(frame);
