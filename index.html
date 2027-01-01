@@ -732,6 +732,17 @@ if(G.ph==='menu')try{const d=JSON.parse(localStorage.longdriveSet||'null'),e=d&&
 if(dared&&G.ph==='menu')daySheet();today();flush();addEventListener('online',()=>flush());
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+/* updates: look for a new release on opening, on coming back to the front and every 15 minutes, then switch to it at a quiet moment.
+   Quiet means the menu, or a saved set that is waiting for its first tap since the game came to the front. Never mid swing or in flight. */
+if('serviceWorker' in navigator&&location.protocol!=='file:'){const sw=navigator.serviceWorker,had=!!sw.controller,$=i=>document.getElementById(i);let reg,fresh=false,touched=false,gone=false;
+  const look=()=>{if(reg)reg.update().catch(()=>{})},note=t=>{const d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));background:#0e2a19;color:#fff;font:600 16px/1 Barlow,sans-serif;padding:13px 18px;border-radius:8px;border:2px solid #ffd23e;white-space:nowrap;pointer-events:none';document.body.append(d);setTimeout(()=>d.remove(),2600)};
+  const quiet=()=>{const g=LD.G;if(!$('sheet').hidden||g.dare)return false;if(!$('menu').hidden)return true;return g.ph==='swing'&&!g.n&&!touched&&$('result').hidden&&!!localStorage.getItem('longdriveSet')};
+  const swap=()=>{if(fresh&&!gone&&!document.hidden&&quiet()){gone=true;try{sessionStorage.setItem('longdriveNew','1')}catch(e){}location.reload()}};
+  addEventListener('pointerdown',()=>{touched=true},true);addEventListener('keydown',()=>{touched=true},true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){touched=false;look();swap()}});
+  sw.addEventListener('controllerchange',()=>{fresh=had});setInterval(swap,500);setInterval(()=>{if(!document.hidden)look()},9e5);
+  addEventListener('load',()=>{try{if(sessionStorage.getItem('longdriveNew')){sessionStorage.removeItem('longdriveNew');note('Updated to the latest version')}}catch(e){}sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;look()}).catch(()=>{})})}
+</script>
 </body>
 </html>
