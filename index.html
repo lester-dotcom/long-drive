@@ -116,7 +116,7 @@ const T={
   PERIOD:1.6, QUICKER:.905,        // seconds per swing, and how much each load speeds it up
   LOADZONE:34, HITZONE:28, SHRINK:.905, // half width in degrees, and how much each load shrinks it
   RED:8, REDSHRINK:.9, REDWILD:.125, REDMISS:12, // loads after the 8th are red: smaller target, and misses curve this much more per load
-  SPEEDUP:.025, TIMEUP:.05, CTRLUP:.04, COST:1000, COSTUP:500, TOP:10, // skills: effect per level, price in points
+  SPEEDUP:.025, TIMEUP:.05, CTRLUP:.04, COST:2000, COSTUP:1000, TOP:10, // skills: effect per level, price in points
   LEAD:16, LATENCY:0,              // ms: draw the marker where it will be when the screen shows it, and judge taps at the moment they happen
   HOP:13, HOPFADE:.86, HOPS:5, PERFMS:70, GOODMS:150
 };
@@ -124,11 +124,11 @@ const T={
 const STD={v:1,z:1,c:1,p:1,g:1,up:13.5,w:1,run:1,red:1,rs:1};
 const DRV=[
   {n:'Standard',cost:0,t:'No strengths, no weaknesses.',col:['#c8202b','#ff7a6d']},
-  {n:'Fairway Finder',cost:2000,t:'Bigger target and straighter misses, but shorter.',col:['#3c78c8','#8fbcf0'],v:.965,z:1.15,c:.85},
-  {n:'Low Spin',cost:3000,t:'Longer off the face, with a smaller target.',col:['#20262b','#7d8c94'],v:1.035,z:.85},
-  {n:'Persimmon',cost:4000,t:'Slower, smoother swing. Old wood is a bit shorter.',col:['#7a3f1d','#c98b5c'],v:.978,p:1.16},
-  {n:'Stinger',cost:5000,t:'Flies low, barely feels the wind and runs. Carries less.',col:['#f0a92a','#ffe98a'],up:10,w:.35,run:1.22,v:.982},
-  {n:'Redline',cost:8000,t:'Tames red loads. Smaller target on every swing.',col:['#8a2be2','#d3a6ff'],z:.88,red:.1,rs:.35}
+  {n:'Fairway Finder',cost:4000,t:'Bigger target and straighter misses, but shorter.',col:['#3c78c8','#8fbcf0'],v:.965,z:1.15,c:.85},
+  {n:'Low Spin',cost:6000,t:'Longer off the face, with a smaller target.',col:['#20262b','#7d8c94'],v:1.035,z:.85},
+  {n:'Persimmon',cost:8000,t:'Slower, smoother swing. Old wood is a bit shorter.',col:['#7a3f1d','#c98b5c'],v:.978,p:1.16},
+  {n:'Stinger',cost:10000,t:'Flies low, barely feels the wind and runs. Carries less.',col:['#f0a92a','#ffe98a'],up:10,w:.35,run:1.22,v:.982},
+  {n:'Redline',cost:16000,t:'Tames red loads. Smaller target on every swing.',col:['#8a2be2','#d3a6ff'],z:.88,red:.1,rs:.35}
 ].map(d=>({...STD,...d}));
 /* flight choice: up degrees added, w wind effect, run bounce and roll. AIM is one step, 5 yards at 400 */
 const FL={'-1':{up:-4,w:.45,run:1.1},0:{up:0,w:1,run:1},1:{up:5,w:1.3,run:.9}},AIM=Math.atan(5/400),AIMMAX=8;
@@ -145,14 +145,15 @@ function size(){W=innerWidth;H=innerHeight;px=Math.max(2,Math.round(H/420));SW=M
 
 /* ---------- storage and sound ---------- */
 const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{},lv:0,at:0,s:{},w:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0,hits=[];let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
-const worth=(p,k,o)=>p+Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0)+o.reduce((t,i)=>t+DRV[i].cost,0);
+const skWorth=k=>Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0),worth=(p,k,o)=>p+skWorth(k)+o.reduce((t,i)=>t+DRV[i].cost,0);
+let paid=0; // what the skills really cost, so a reset never gives back more. Saves without it were bought at half today's prices
 /* takes in a saved game: keeps the better of each best, and whichever kit has more earned in it */
 const groupOf=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 function take(s,here){if(here&&s.mk===2){cal=clamp(Math.round(+s.cal)||0,-120,120);hits=(Array.isArray(s.hits)?s.hits:[]).map(x=>Math.round(+x)||0).slice(-15)}const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
   for(const k of['pure','arcade'])for(const o of['','Own'])if(!n(s[k+'Tot'+o])&&n(s[k+'Avg'+o]))best[k+'Tot'+o]=Math.max(best[k+'Tot'+o],n(s[k+'Avg'+o])*6); // saves from before totals were kept
   const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])];
-  if(worth(n(s.pts),sk,ow)>=worth(pts,SK,owned)){pts=n(s.pts);Object.assign(SK,sk);owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
-  car=Math.max(car,n(s.car),worth(pts,SK,owned));
+  if(worth(n(s.pts),sk,ow)>=worth(pts,SK,owned)){pts=n(s.pts);Object.assign(SK,sk);paid=Math.min(skWorth(sk),s.paid===undefined?skWorth(sk)/2:n(s.paid));owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
+  car=Math.max(car,s.car===undefined?(pts+worth(pts,SK,owned))/2:n(s.car));
   const q=s.tour||{};trn.open=Math.max(trn.open,Math.min(9,n(q.open)));for(let i=0;i<20;i++){const v=n((q.pl||{})[i]);if(v)trn.pl[i]=Math.min(trn.pl[i]||9,v)}
   const olv=trn.lv;trn.lv=Math.min(4,Math.max(trn.lv,n(q.lv),q.lv===undefined?n(q.open)/3|0:0));trn.at=q.at===undefined||trn.lv>olv&&n(q.lv)!==trn.lv?trn.lv:Math.min(trn.lv,n(q.at));
   for(let l=0;l<5;l++){const v=n((q.w||{})[l]),x=(q.s||{})[l];if(v)trn.w[l]=Math.min(trn.w[l]||9,v);if(x&&Array.isArray(x.p)&&x.p.length===8&&n(x.i)<4&&(!trn.s[l]||n(x.i)>trn.s[l].i))trn.s[l]={i:n(x.i),p:x.p.map(n),f:(Array.isArray(x.f)?x.f:[]).map(n),m:x.m&&x.m.ev&&Array.isArray(x.m.balls)&&x.m.wind?x.m:null}}
@@ -161,7 +162,7 @@ function take(s,here){if(here&&s.mk===2){cal=clamp(Math.round(+s.cal)||0,-120,12
  for(const k in s.aw||{})if(s.aw[k])AWD[k]=1;
   const w=s.me;if(w&&!me.name&&/^[a-z0-9]{20}$/.test(w.uid))me={uid:w.uid,name:String(w.name||'').slice(0,16),g:groupOf(w.g),q:(Array.isArray(w.q)?w.q:[]).filter(x=>x&&/^[LA]\d{8}$/.test(x.k)&&x.v>0).slice(-6).map(x=>({k:x.k,v:n(x.v)}))};
   fmt=s.fmt==='avg'?'avg':'long';steered=Math.max(steered,n(s.steered));sound=s.sound!==false}
-const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,hits,mk:2,tour:trn,dy,dn,me});
+const pack=()=>({...best,sound,fmt,steered,pts,paid,kit,sk:SK,drv,owned,car,aw:AWD,cal,hits,mk:2,tour:trn,dy,dn,me});
 try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'),true)}catch(e){}
 const setNow=()=>({mode:G.mode,aim:G.aim,el:G.el,ev:G.ev,fmt:G.fmt,own:G.own,balls:G.balls,wind:G.wind,pads:G.pads}),keepSet=on=>{try{on?localStorage.setItem('longdriveSet',JSON.stringify(setNow())):localStorage.removeItem('longdriveSet')}catch(e){}};
 const save=()=>{try{localStorage.setItem('longdrive',JSON.stringify(pack()))}catch(e){}};
@@ -450,14 +451,14 @@ const shut=()=>{$('sheet').hidden=true;if(G.ph==='menu')menuText()};
 function drivers(head){
   $('skills').innerHTML=head+DRV.map((d,i)=>{const own=owned.includes(i),on=drv===i;return`<div class="dv"><svg viewBox="0 0 17 14" aria-hidden="true"><path d="M2 0h2v2h1v2h1v2h1v2H5V6H4V4H3V2H2z" fill="#12181c"/><path d="M5 7h10v1h1v4h-1v1H4v-1H3V9h1V8h1z" fill="#12181c"/><path d="M5 8h10v4H4V9h1z" fill="${d.col[0]}"/><path d="M6 8h6v1H6z" fill="${d.col[1]}"/></svg><div><b>${d.n}</b><span>${d.t}</span></div><button data-d="${i}" class="${on?'on':own?'use':''}" ${!own&&d.cost>pts?'disabled':''} ${on?'aria-pressed="true"':''}>${on?'In the bag':own?'Use':'Buy<br>'+d.cost.toLocaleString('en-GB')}</button></div>`}).join('')+'<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>';
   $('skills').querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{const i=+e.dataset.d;if(!owned.includes(i)){if(DRV[i].cost>pts)return;pts-=DRV[i].cost;owned.push(i);award();tone(990,.25,.14)}drv=i;kit='own';save();tone(660,.12,.2,'triangle');skills()})}
-function skills(){const spent=Object.values(SK).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0);
+function skills(){
   const P=pts.toLocaleString('en-GB'),head=`<h2>My kit</h2><p><strong>${P} points.</strong> Every yard that finishes in the grid earns one, in any mode. Pick My kit on the menu to play with it. It has its own best scores.</p><div class="fmt" role="radiogroup" aria-label="Section"><button role="radio" id="tabS" aria-checked="${tab==='sk'}">Skills</button><button role="radio" id="tabD" aria-checked="${tab!=='sk'}">Drivers</button></div>`;
   if(tab!=='sk')drivers(head);else{$('skills').innerHTML=head+
     SKT.map(([k,n,f])=>{const v=SK[k],top=v>=T.TOP;return`<div class="sk"><b>${n}</b><span>${v?f(v):'Not started'}${top?'':'. Next: '+f(v+1).toLowerCase()}</span><div class="pips" aria-label="Level ${v} of ${T.TOP}">${Array.from({length:T.TOP},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</div><button data-k="${k}" ${top||cost(k)>pts?'disabled':''}>${top?'Full':'Upgrade<br>'+cost(k).toLocaleString('en-GB')}</button></div>`}).join('')+
-    `${spent?'<button class="quiet" id="refund">Reset skills and refund points</button>':''}<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>`}
+    `${paid?`<button class="quiet" id="refund">Reset skills, get ${yd(paid)} points back</button>`:''}<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>`}
   $('sheet').hidden=false;$('tabS').onclick=()=>{tab='sk';skills()};$('tabD').onclick=()=>{tab='dr';skills()};
-  $('skills').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(SK[k]>=T.TOP||cost(k)>pts)return;pts-=cost(k);SK[k]++;kit='own';award();save();tone(660,.12,.2,'triangle');tone(990,.25,.14);skills()});
-  if(spent&&$('refund'))$('refund').onclick=()=>{pts+=spent;for(const k in SK)SK[k]=0;save();skills()};
+  $('skills').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(SK[k]>=T.TOP||cost(k)>pts)return;pts-=cost(k);paid+=cost(k);SK[k]++;kit='own';award();save();tone(660,.12,.2,'triangle');tone(990,.25,.14);skills()});
+  if(paid&&$('refund'))$('refund').onclick=()=>{pts+=paid;paid=0;for(const k in SK)SK[k]=0;save();skills()};
   $('skDone').onclick=shut}
 
 /* ---------- swing: tap at the top to load, tap at the ball to hit ---------- */
