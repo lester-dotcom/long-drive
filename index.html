@@ -373,18 +373,21 @@ const COURSE=[
  {n:'Funfair',t:'Dodge the rollercoaster and candyfloss. Bounce off bouncy castles and stalls.',v:{...PARK,n:'Funfair',wind:[-6,8,5],sky:['#3a2a6a','#5a3a80','#854a90','#b55f94','#e07a8c','#f79f86','#ffcf96'],cloud:['#ffc0b0','#b06a98'],hill:['#7a4f86','#4f3a6a'],rough:['#4a7a5a','#437252','#5d7f6c'],fair:['#8fc45a','#85ba52','#96bd78','#8fb572'],trees:[0,10,10],gap:1.6,pyl:0,a:['ferris','bigtop','helter','sign','bigtop']}}];
 const pick=a=>{let q=Math.random()*a.reduce((t,x)=>t+x[1],0);for(const[k,w]of a)if((q-=w)<0)return k;return a[0][0]};
 /* the same layout for all six balls, so it can be learned. At least one of the three lines is clear in every row */
-const rows=(put,step,a)=>{for(let z=235;z<1100;z+=step){const ln=[-19,0,19].sort(()=>Math.random()-.5);for(const x of ln.slice(0,2))put(pick(a),x+rnd(-3,3),z+rnd(-2,2))}};
+const dodge=k=>THING[k]&&!THING[k].g&&!THING[k].p;
+/* one dodge at most per row, so there is always a gap to go through */
+const rows=(put,step,a)=>{for(let z=235;z<1100;z+=step){const ln=[-19,0,19].sort(()=>Math.random()-.5);let bad=0;for(const x of ln.slice(0,2)){let k=pick(a);if(dodge(k)&&bad++)k=pick(a.filter(q=>!dodge(q[0])));put(k,x+rnd(-3,3),z+rnd(-2,2))}}};
 function layOut(i){const L=[],put=(k,x,z,v)=>{if(k==='coin')for(const d of[-5,0,5])L.push({k,x,z:z+d,v});else L.push({k,x,z,v})};
   if(!i)return[0,1,2,3].map(i=>({k:'pad',z:rnd(300,335)+i*62,x:rnd(-20,20)}));
   if(i===1){for(let z=285;z<1100;z+=rnd(85,120))L.push({k:'path',x:0,z});
-    rows(put,17,[['cow',21],['tractor',6],['pond',6],['bale',19],['tramp',9],['coin',22],['turbo',4],['magnet',2.5],['shield',2.5]])}
-  else if(i===3){for(let z=rnd(270,310);z<1100;z+=rnd(70,100))put('wave',-34,z);rows(put,18,[['crab',17],['castle',11],['para',19],['lilo',14],['coin',22],['turbo',4],['magnet',2.5],['shield',2.5]])}
-  else if(i===4){for(let z=rnd(90,120);z<1300;z+=rnd(75,105))put('plane',pick([[-18,1],[18,1]]),z,-6);rows(put,21,[['tanker',13],['heli',11],['cart',26],['coin',24],['turbo',5],['magnet',3],['shield',3]])}
-  else if(i===5){for(let z=rnd(280,310);z<1100;z+=rnd(75,105))put('coaster',0,z);rows(put,19,[['floss',17],['bouncy',15],['stall',17],['coin',24],['turbo',5],['magnet',3],['shield',3]])}
-  else{for(const[x,v]of[[-20,7],[20,-7]])for(let z=rnd(60,80);z<1250;z+=29)put(pick([['lorry',27],['car',31],['bus',18],['coin',20],['turbo',4]]),x,z+rnd(-2,2),v);
-    for(let z=240;z<1100;z+=21)put(pick([['works',24],['coin',26],['ramp',13],['turbo',5],['magnet',4],['shield',5],['none',17]]),rnd(-2,2),z)}
+    rows(put,24,[['cow',21],['tractor',6],['pond',6],['bale',19],['tramp',9],['coin',22],['turbo',4],['magnet',2.5],['shield',2.5]])}
+  else if(i===3){for(let z=rnd(270,310);z<1100;z+=rnd(70,100))put('wave',-34,z);rows(put,24,[['crab',17],['castle',11],['para',19],['lilo',14],['coin',22],['turbo',4],['magnet',2.5],['shield',2.5]])}
+  else if(i===4){for(let z=rnd(90,120);z<1300;z+=rnd(75,105))put('plane',pick([[-18,1],[18,1]]),z,-6);rows(put,27,[['tanker',13],['heli',11],['cart',26],['coin',24],['turbo',5],['magnet',3],['shield',3]])}
+  else if(i===5){for(let z=rnd(280,310);z<1100;z+=rnd(75,105))put('coaster',0,z);rows(put,25,[['floss',17],['bouncy',15],['stall',17],['coin',24],['turbo',5],['magnet',3],['shield',3]])}
+  /* traffic: each side lane runs in short bunches with a long gap behind, and roadworks are spaced out in the middle */
+  else{for(const[x,v]of[[-20,7],[20,-7]])for(let z=rnd(60,110);z<1250;z+=rnd(60,85)){const n=Math.random()<.45?2:1;let bad=0;for(let j=0;j<n;j++){let k=pick([['lorry',26],['car',36],['bus',20]]);if(k==='lorry'&&bad++)k='car';put(k,x,z,v);z+=j<n-1?27:0}if(Math.random()<.4)put('coin',x,z+32,v)}
+    for(let z=245;z<1100;z+=rnd(34,46))put(pick([['works',30],['coin',28],['ramp',16],['turbo',7],['magnet',5],['shield',6]]),pick([[-3,1],[0,1],[3,1]]),z)}
   return L.filter(o=>THING[o.k])}
-const whereX=(o,t)=>{const w=THING[o.k].sw;return o.x+(w?w[0]*Math.sin(t*w[1]+o.z):0)},whereZ=(o,t)=>o.z+(o.v||0)*t;
+const whereX=(o,t)=>{const w=THING[o.k].sw;return o.x+(w?w[0]*Math.sin(t*w[1]+o.z):0)+(o.sh?o.sh[0]*clamp((t-o.sh[1])*2,0,1):0)},whereZ=(o,t)=>o.z+(o.v||0)*t;
 const touch=(o,x,z,t,m=0)=>{const K=THING[o.k];return Math.abs(whereZ(o,t)-z)<(K.z||3)+m*.3&&Math.abs(whereX(o,t)-x)<(K.x||5.5)+m};
 const goodAt=(x,z,t)=>G.pads.find(o=>THING[o.k].g&&o.k!=='path'&&touch(o,x,z,t))||G.pads.find(o=>o.k==='path'&&touch(o,x,z,t));
 const HOPV=[.68,.88,1],HOPM=[.86,.94,.97];
@@ -393,10 +396,16 @@ function spring(b,K){b.vy=Math.min(20,Math.max(b.vy,10)*K.up);const z=Math.hypot
 function lookAhead(b){const k={...b};let t=b.t;for(let i=0;i<1500;i++){air(k,1/60);t+=1/60;if(k.y<=0&&k.vy<0)break}
   const on=goodAt(k.x,k.z,t),near=G.pads.filter(o=>{const z=whereZ(o,t),K=THING[o.k];return z>k.z-15&&z<k.z+260&&(b.hops||K.g||K.p||!touch(o,k.x,k.z,t))});
   const run=(d,q)=>{const a={...k,y:.001,vx:k.vx*HOPM[q]+d*7.5,vz:k.vz*HOPM[q],vy:T.HOP*T.HOPFADE**k.combo*HOPV[q],spin:0,hops:1};if(on)spring(a,THING[on.k]);let u=t,got=null;
-    for(let i=0;i<500;i++){air(a,1/60);u+=1/60;for(const o of near){const K=THING[o.k];if(K.g)continue;if(K.p){if((!got||got==='coin')&&a.y<14&&o.got!==G.balls.length+1&&touch(o,a.x,a.z,u,b.mag&&o.k==='coin'?11:0))got=o.k}else if(a.y<=K.h&&o!==b.saf&&touch(o,a.x,a.z,u))return{s:-1,n:K.n}}
+    for(let i=0;i<500;i++){air(a,1/60);u+=1/60;for(const o of near){const K=THING[o.k];if(K.g)continue;if(K.p){if((!got||got==='coin')&&a.y<14&&o.got!==G.balls.length+1&&touch(o,a.x,a.z,u,b.mag&&o.k==='coin'?11:0))got=o.k}else if(a.y<=K.h&&o!==b.saf&&touch(o,a.x,a.z,u))return{s:-1,n:K.n,o}}
       if(a.y<=0&&a.vy<0)break}
     if(Math.abs(a.x)>G.V.half)return{s:-1,n:'off the grid'};const g=goodAt(a.x,a.z,u);return g?{s:1,n:THING[g.k].n}:got?{s:2,n:THING[got].n}:{s:0,n:'clear'}};
-  return[-1,0,1].map(d=>{const p=run(d,2),g=run(d,1);return p.s<0?p:g.s<0?g:p})}
+  const all=()=>[-1,0,1].map(d=>{const p=run(d,2),g=run(d,1);return p.s<0?p:g.s<0?g:p});let A=all();
+  /* no way through: whatever is in the way moves over, so one button is always safe unless the ball is heading off the grid */
+  if(A.every(a=>a.s<0))for(const i of[1,0,2]){const undo=[];let a=A[i];
+    for(let n=0;a.s<0&&a.o&&n<3;n++){const o=a.o,was=o.sh;if(undo.some(u=>u[0]===o))break;undo.push([o,was]);
+      for(const dx of[14,-14,20,-20,26,-26]){if(Math.abs(o.x+dx)>G.V.half+6)continue;o.sh=[dx,b.t];a=all()[i];if(a.s>=0||a.o!==o)break}}
+    if(a.s>=0){A=all();break}for(const[o,w]of undo.reverse())o.sh=w}
+  return A}
 /* running into something, and picking things up */
 function things(b,now){const id=G.balls.length+1;for(const o of G.pads){const K=THING[o.k];if(K.g||o.got===id)continue;
     if(K.p){if(b.y<14&&touch(o,b.x,b.z,b.t,b.mag&&o.k==='coin'?11:0)){o.got=id;for(let i=0;i<5;i++)G.fx.push({w:1,x:b.x,y:b.y+.5,z:b.z,vx:rnd(-4,4),vy:rnd(2,7),l:.5,c:'#ffd23e'});
@@ -612,7 +621,7 @@ function startCal(){G.ph='cal';G.cal=[];G.n=0;G.mph=T.START;G.P=1.3;G.th0=30;G.t
 function tapCal(t){const a=((theta(t)%360)+360)%360,e=(a-180)/360*G.P*1000;if(Math.abs(e)>220)return;
   G.cal.push(e);G.pulse=performance.now();tone(520,.08,.2,'triangle');
   if(G.cal.length>=10){const v=G.cal.slice(2).sort((x,y)=>x-y);cal=clamp(Math.round((v[3]+v[4])/2),-120,120);hits=[];save();menu();$('calRow').hidden=false;$('calMsg').textContent=Math.abs(cal)<8?'All set: your taps are right on the beat.':'All set: adjusted by '+Math.abs(cal)+' ms because you tap a touch '+(cal<0?'early':'late')+'.'}}
-function strike(r,t){G.ff=false;G.hit=r*hitZone();
+function strike(r,t){for(const o of G.pads)o.sh=null;G.ff=false;G.hit=r*hitZone();
   const q=Math.abs(r),smash=q<.35?1:q<1?lerp(1,.955,(q-.35)/.65):q<2?lerp(.955,.85,q-1):lerp(.85,.6,clamp(q-2,0,1.5)/1.5);
   const v=G.mph*1.47*G.dr.v*smash*.4889,up=(G.dr.up+FL[G.el].up-(q>2?3:0))*Math.PI/180,k=reds(),lim=5,curve=clamp(r,-lim,lim)*(1+T.REDWILD*k*G.dr.red+tame(T.GOLDWILD)*golds())*G.dr.c*(1-T.CTRLUP*G.sk.c),side=(curve*1.2+rnd(-.35,.35))*Math.PI/180+G.aim*AIM;
   G.b={x:0,y:.05,z:0,vx:v*Math.cos(up)*Math.sin(side),vy:v*Math.sin(up),vz:v*Math.cos(up)*Math.cos(side),spin:curve*.055+rnd(-.012,.012),coins:0,roof:0,hops:0,combo:0,pads:0,l:G.n,q:Math.abs(r),air:true,t:0,carry:0};
