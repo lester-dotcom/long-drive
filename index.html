@@ -95,7 +95,7 @@ h1 span+span i{background-color:var(--red)}
       <li><i></i><span><strong>Aim and height</strong> are set before your first load. Wind across moves the ball, so aim against it. Low cheats a headwind, high rides a tailwind.</span></li>
       <li><i></i><span><strong>Going past max?</strong> Four red loads add even more, but a miss goes wild.</span></li>
     </ul>
-    <div id="calRow" hidden><button class="quiet" id="calBtn" style="margin:0 0 6px">Set my timing (ten taps)</button><p class="note" id="calMsg" role="status">Feels early or late? This lines the game up with your phone.</p></div>
+    <div id="calRow" hidden><button class="quiet" id="calBtn" style="margin:0 0 6px">Set my timing (ten taps)</button><p class="note" id="calMsg" role="status">Feels early or late? This lines the game up with your phone.</p><button class="quiet" id="calFix" hidden></button><button class="quiet" id="calZero" hidden>Put the timing back to normal</button></div>
     <button class="mode red" id="tourBtn"><b>Tour <em id="tourE"></em></b><span id="tourS"></span></button>
     <button class="mode" id="dayBtn"><b>Daily <em id="dayE"></em></b><span id="dayS"></span></button>
     <h3 class="t" style="margin:14px 0 6px;font-size:22px;line-height:1.1">Quick play</h3>
@@ -144,11 +144,11 @@ function size(){W=innerWidth;H=innerHeight;px=Math.max(2,Math.round(H/420));SW=M
   HOR=Math.round(SH*.37);F=SH*.48;BALLROW=Math.round(SH*.85);R=Math.min(62,SW*.37)*px;makeSky()}
 
 /* ---------- storage and sound ---------- */
-const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{},lv:0,at:0,s:{},w:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0;let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
+const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{},lv:0,at:0,s:{},w:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0,hits=[];let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
 const worth=(p,k,o)=>p+Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0)+o.reduce((t,i)=>t+DRV[i].cost,0);
 /* takes in a saved game: keeps the better of each best, and whichever kit has more earned in it */
 const groupOf=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
-function take(s,here){if(here)cal=clamp(Math.round(+s.cal)||0,-120,120);const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
+function take(s,here){if(here){cal=clamp(Math.round(+s.cal)||0,-120,120);hits=(Array.isArray(s.hits)?s.hits:[]).map(x=>Math.round(+x)||0).slice(-15)}const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
   for(const k of['pure','arcade'])for(const o of['','Own'])if(!n(s[k+'Tot'+o])&&n(s[k+'Avg'+o]))best[k+'Tot'+o]=Math.max(best[k+'Tot'+o],n(s[k+'Avg'+o])*6); // saves from before totals were kept
   const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])];
   if(worth(n(s.pts),sk,ow)>=worth(pts,SK,owned)){pts=n(s.pts);Object.assign(SK,sk);owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
@@ -161,7 +161,7 @@ function take(s,here){if(here)cal=clamp(Math.round(+s.cal)||0,-120,120);const n=
  for(const k in s.aw||{})if(s.aw[k])AWD[k]=1;
   const w=s.me;if(w&&!me.name&&/^[a-z0-9]{20}$/.test(w.uid))me={uid:w.uid,name:String(w.name||'').slice(0,16),g:groupOf(w.g),q:(Array.isArray(w.q)?w.q:[]).filter(x=>x&&/^[LA]\d{8}$/.test(x.k)&&x.v>0).slice(-6).map(x=>({k:x.k,v:n(x.v)}))};
   fmt=s.fmt==='avg'?'avg':'long';steered=Math.max(steered,n(s.steered));sound=s.sound!==false}
-const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,tour:trn,dy,dn,me});
+const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,hits,tour:trn,dy,dn,me});
 try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'),true)}catch(e){}
 const setNow=()=>({mode:G.mode,aim:G.aim,el:G.el,ev:G.ev,fmt:G.fmt,own:G.own,balls:G.balls,wind:G.wind,pads:G.pads}),keepSet=on=>{try{on?localStorage.setItem('longdriveSet',JSON.stringify(setNow())):localStorage.removeItem('longdriveSet')}catch(e){}};
 const save=()=>{try{localStorage.setItem('longdrive',JSON.stringify(pack()))}catch(e){}};
@@ -328,7 +328,7 @@ function hud(){const L=longest(),n=G.balls.length,av=G.fmt==='avg',e=G.ev;G.line
   const w=Math.round(Math.hypot(G.wind.along,G.wind.cross));$('wind').setAttribute('aria-label',windText());$('windN').textContent=w;$('windA').style.display=w?'':'none';$('windO').style.display=w?'none':'';$('windA').setAttribute('transform',`rotate(${Math.round(Math.atan2(G.wind.cross,G.wind.along)*180/Math.PI)} 15 17)`);$('windA').style.color=G.wind.along>2?'#a5e06a':G.wind.along<-2?'#ff9a8c':'#fff';
   $('tiles').innerHTML=Array.from({length:T.BALLS},(_,i)=>{const b=G.balls[i];return b?`<i class="${b.in?(b.d===L&&!av?'best':'done'):'out'}">${b.in?b.d:'Out'}</i>`:`<i class="${i===n?'now':''}"></i>`}).join('')}
 function menu(){const e=G.ev;if(e&&e.t==='tour'&&G.balls.length&&G.balls.length<T.BALLS&&trn.s[e.lv]){trn.s[e.lv].m=setNow();save()} // a league round waits where it was left
-  keepSet(false);G.ph='menu';G.ev=null;G.balls=[];G.line=0;G.V=STOPS[LG[trn.at].v[season(trn.at).i]];makeSky();G.b=null;G.trail=[];G.fx=[];G.pads=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('menu').hidden=false;$('hud').hidden=true;$('how').hidden=played();$('calRow').hidden=$('how').hidden;menuText()}
+  keepSet(false);G.ph='menu';G.ev=null;G.balls=[];G.line=0;G.V=STOPS[LG[trn.at].v[season(trn.at).i]];makeSky();G.b=null;G.trail=[];G.fx=[];G.pads=[];G.msg=null;cam.x=0;cam.z=-9;cam.y=teeH();$('menu').hidden=false;$('hud').hidden=true;$('how').hidden=played();$('calRow').hidden=$('how').hidden;calText();menuText()}
 const cost=k=>T.COST+T.COSTUP*SK[k],played=()=>pts>0||dn>0||Object.values(SK).some(Boolean)||Object.values(best).some(Boolean);
 /* ---------- tour ---------- */
 const ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
@@ -463,7 +463,7 @@ function skills(){const spent=Object.values(SK).reduce((t,n)=>t+n*T.COST+T.COSTU
 /* ---------- swing: tap at the top to load, tap at the ball to hit ---------- */
 function tapSwing(t){
   const th=theta(t),rev=Math.floor(th/360),a=th-rev*360,dTop=a-180,dBall=a>180?a-360:a,lz=loadZone(),hz=hitZone();
-  if(Math.abs(dBall)<=Math.max(55,hz*2))return strike(dBall/hz,t);
+  if(Math.abs(dBall)<=Math.max(55,hz*2)){const ms=dBall/360*G.P*1000;hits.push(Math.round(ms+cal));if(hits.length>15)hits.shift();return strike(dBall/hz,t)}
   if(G.loadRev===rev)return;
   G.loadRev=rev;
   if(Math.abs(dTop)<=lz){const perf=Math.abs(dTop)<lz*.33,g=G.n<T.GAIN.length?T.GAIN[G.n]*(1+T.SPEEDUP*G.sk.s)*G.dr.g:0;
@@ -473,12 +473,17 @@ function tapSwing(t){
     tone(330*1.122**G.n,.14,.25,'triangle');if(perf)tone(660*1.122**G.n,.2,.14);noise(.12,900+G.n*180,.8,.2)
   }else{G.mph=Math.max(T.START,G.mph-(reds()?T.REDMISS:T.MISS));say(dTop<0?'Too early':'Too late','#ffb0a0');tone(140,.18,.25,'sawtooth',.7)}
 }
+/* the middle of the last hits, in ms against the clock, so it stays true whatever the offset is */
+const habit=()=>hits.length<8?null:[...hits].sort((a,b)=>a-b)[hits.length>>1];
+function calText(){const h=habit(),off=h===null?0:h-cal,w=v=>Math.abs(v)+' ms '+(v<0?'early':'late'),fix=Math.abs(off)>=8;
+  $('calMsg').textContent=(h===null?'Feels early or late? This lines the game up with your phone.':Math.abs(off)<8?'Your last '+hits.length+' hits are centred. No change needed.':'Your last '+hits.length+' hits were typically '+w(off)+'.')+(cal?' The game is allowing for '+w(cal)+'.':'');
+  $('calFix').hidden=!fix;$('calFix').textContent='Allow for it';$('calZero').hidden=!cal}
 /* timing setup: ten taps at the top, and the middle error becomes this phone's offset */
 function startCal(){G.ph='cal';G.cal=[];G.n=0;G.mph=T.START;G.P=1.3;G.th0=30;G.t0=performance.now();G.msg=null;G.dr=DRV[0];G.sk={s:0,t:0,c:0};$('menu').hidden=true}
 function tapCal(t){const a=((theta(t)%360)+360)%360,e=(a-180)/360*G.P*1000;if(Math.abs(e)>220)return;
   G.cal.push(e);G.pulse=performance.now();tone(520,.08,.2,'triangle');
-  if(G.cal.length>=10){const v=G.cal.slice(2).sort((x,y)=>x-y);cal=clamp(Math.round((v[3]+v[4])/2),-120,120);save();menu();$('calRow').hidden=false;$('calMsg').textContent=Math.abs(cal)<8?'All set: your taps are right on the beat.':'All set: adjusted by '+Math.abs(cal)+' ms because you tap a touch '+(cal<0?'early':'late')+'.'}}
-function strike(r,t){G.ff=false;
+  if(G.cal.length>=10){const v=G.cal.slice(2).sort((x,y)=>x-y);cal=clamp(Math.round((v[3]+v[4])/2),-120,120);hits=[];save();menu();$('calRow').hidden=false;$('calMsg').textContent=Math.abs(cal)<8?'All set: your taps are right on the beat.':'All set: adjusted by '+Math.abs(cal)+' ms because you tap a touch '+(cal<0?'early':'late')+'.'}}
+function strike(r,t){G.ff=false;G.hit=r*hitZone();
   const q=Math.abs(r),smash=q<.35?1:q<1?lerp(1,.955,(q-.35)/.65):q<2?lerp(.955,.85,q-1):lerp(.85,.6,clamp(q-2,0,1.5)/1.5);
   const v=G.mph*1.47*G.dr.v*smash*.4889,up=(G.dr.up+FL[G.el].up-(q>2?3:0))*Math.PI/180,k=reds(),lim=k?5:3,curve=clamp(r,-lim,lim)*(1+T.REDWILD*k*G.dr.red)*G.dr.c*(1-T.CTRLUP*G.sk.c),side=(curve*1.2+rnd(-.35,.35))*Math.PI/180+G.aim*AIM;
   G.b={x:0,y:.05,z:0,vx:v*Math.cos(up)*Math.sin(side),vy:v*Math.sin(up),vz:v*Math.cos(up)*Math.cos(side),spin:curve*.055+rnd(-.012,.012),hops:0,combo:0,pads:0,l:G.n,q:Math.abs(r),air:true,t:0,carry:0};
@@ -643,14 +648,16 @@ function ballDraw(now){
 /* ---------- drawing: crisp swing ring and words ---------- */
 const FN='"Barlow Condensed",Barlow,sans-serif';
 function word(t,x,y,s,col){o.font=`700 ${s}px ${FN}`;o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';o.lineWidth=s*.2;o.strokeStyle='#0e2a19';o.strokeText(t,x,y);o.fillStyle=col;o.fillText(t,x,y)}
-function ring(now){
+function ring(now,hit){
   const cx=(SW/2)*px,cy=(BALLROW-4)*px-R-13,A=d=>(d+90)*Math.PI/180,arc=(a,b,w,col)=>{o.beginPath();o.arc(cx,cy,R,A(a),A(b));o.lineWidth=w;o.strokeStyle=col;o.stroke()};
-  const lz=loadZone(),hz=hitZone(),th=seen(now),full=G.n>=T.GAIN.length;
+  const lz=loadZone(),hz=hitZone(),th=hit===undefined?seen(now):hit,full=G.n>=T.GAIN.length;
   o.lineCap='butt';const k=reds(),hotr=G.n>=T.RED,base=k?(k&&(now/160|0)%2&&!calm?'#6d1018':'#8c1620'):'#214a30';arc(0,360,20,'#0e2a19');arc(0,360,14,base);
   if(!full){arc(180-lz,180+lz,14,hotr?'#d9622b':'#c79a12');arc(180-lz*.33,180+lz*.33,14,'#ffd23e')}
   arc(-hz*2,hz*2,14,'#e07a3a');arc(-hz,hz,14,k?'#ff5a52':'#c8202b');arc(-hz*.35,hz*.35,14,'#fff');
   const pu=G.pulse?clamp(1-(now-G.pulse)/280,0,1):0;if(pu){o.globalAlpha=pu;arc(0,360,4+26*(1-pu),'#ffd23e');o.globalAlpha=1}
-  for(let i=7;i>=0;i--){const a=A(th-i*(2+G.n*1.1)),x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;o.globalAlpha=i?.32-.035*i:1;o.beginPath();o.arc(x,y,i?10-i*.6:12,0,7);o.fillStyle='#fff';o.fill();if(!i){o.lineWidth=4;o.strokeStyle='#0e2a19';o.stroke()}}o.globalAlpha=1;
+  if(hit!==undefined){const q=Math.abs(G.r),col=q<.35?'#ffd23e':q<1?'#fff':'#ffb0a0',a=A(th),ms=Math.round(Math.abs(hit)/360*G.P*1000),ray=(w,c,k)=>{o.beginPath();o.moveTo(cx+Math.cos(a)*(R-15-k),cy+Math.sin(a)*(R-15-k));o.lineTo(cx+Math.cos(a)*(R+17+k),cy+Math.sin(a)*(R+17+k));o.lineWidth=w;o.strokeStyle=c;o.stroke()};
+    ray(8,'#0e2a19',2);ray(3,'#4fe3ff',0);word(ms?ms+' ms':'Spot on',cx+R*.42,cy-R*.18,ms?38:24,col);word(ms?(hit<0?'early':'late'):'0 ms',cx+R*.42,cy+R*.14,20,col);if(cal)word('allowing '+Math.abs(cal)+' ms '+(cal<0?'early':'late'),cx,cy-R-25,18,'#fff');return}
+  for(let i=7;i>=0;i--){const a=A(th-i*(2+G.n*1.1)),x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;o.globalAlpha=i?.32-.035*i:1;o.beginPath();o.arc(x,y,i?10-i*.6:12,0,7);o.fillStyle='#fff';o.fill();if(!i){o.lineWidth=4;o.strokeStyle='#0e2a19';o.stroke();o.beginPath();o.moveTo(cx+Math.cos(a)*(R-11),cy+Math.sin(a)*(R-11));o.lineTo(cx+Math.cos(a)*(R+11),cy+Math.sin(a)*(R+11));o.lineWidth=3;o.stroke()}}o.globalAlpha=1;
   word(full?'Flat out: hit it':hotr?'Red load':'Load',cx,cy-R-25,22,hotr?'#ff8a7a':'#ffd23e');word('Hit',cx+R*.0,cy+R+44,22,'#fff');
   if(G.ph==='cal'){word(10-G.cal.length,cx+R*.42,cy-R*.18,46+pu*8,'#fff');word('to go',cx+R*.42,cy+R*.14,18,'#fff');return}
   const s=Math.round(G.mph),z=pu*8;word(s,cx+R*.42,cy-R*.18,46+z,k?'#ff8a7a':G.n>5?'#ffd23e':'#fff');word('mph',cx+R*.42,cy+R*.14,18,'#fff')}
@@ -666,12 +673,14 @@ function over(now){
   o.setTransform(DPR,0,0,DPR,0,0);o.clearRect(0,0,W,H);
   if(G.ph==='cal'){ring(now);word('Tap each time it reaches the top',W/2,msgY(),26,'#fff')}
   if(G.ph==='swing'){ring(now);if(!best.pure&&!best.arcade&&!G.balls.length&&!G.msg)word(G.n?'Load again, or tap at the ball':'Tap when it reaches the top',W/2,msgY(),24,'#fff')}
+  const held=G.ph==='fly'&&!G.ff&&(G.mode==='pure'||G.b.hops<1&&G.landIn>1)?(now-G.strikeT)/1000+(G.mode==='pure'?0:.8):9; // the impact ring stays up so you can see where the hit was judged
+  if(held<2.3){o.globalAlpha=clamp((2.3-held)*4,0,1);ring(now,G.hit);o.globalAlpha=1}
   if(G.ph==='fly'&&G.mode==='arcade'&&!G.b.dead&&G.b.air&&G.b.combo<T.HOPS&&G.landIn<1){const p=pj(G.land.x,0,G.land.z);if(p){const x=clamp(p.x*px,40,W-40),y=Math.min(p.y*px,H-60),k=clamp((G.landIn-T.LEAD/1000)/.8,0,1),hit=G.landIn*1000<T.PERFMS;
       o.lineWidth=5;o.strokeStyle='#0e2a19';o.beginPath();o.arc(x,y,17,0,7);o.stroke();o.lineWidth=3;o.strokeStyle='#ffd23e';o.stroke();
       if(!G.tap){o.lineWidth=5;o.strokeStyle=hit?'#ffd23e':'#fff';o.beginPath();o.arc(x,y,17+k*80,0,7);o.stroke()}}
     if(steered<3&&!G.tap&&G.landIn<.9)word(G.land.x>12?'Tap Left as the ring closes':G.land.x<-12?'Tap Right as the ring closes':'Tap a button as the ring closes',W/2,H*.3,25,'#fff')}
   if(G.ph==='fly'&&G.mode==='arcade'&&!G.b.dead&&G.b.combo<T.HOPS&&(G.b.hops||G.landIn<2.2)&&(G.b.air||G.b.late))pads(now);
-  const m=G.msg;if(m){const e=(now-m.at)/1000;if(e<1.3){o.globalAlpha=clamp((1.3-e)*4,0,1);word(m.t,W/2,(G.ph==='swing'?msgY():H*.44)-(calm?0:Math.min(e,.15)*60),30+(calm?0:8*Math.max(0,.15-e)/.15),m.col);o.globalAlpha=1}else G.msg=null}}
+  const m=G.msg;if(m){const e=(now-m.at)/1000;if(e<1.3){o.globalAlpha=clamp((1.3-e)*4,0,1);word(m.t,W/2,(G.ph==='swing'||held<2.3?msgY():H*.44)-(calm?0:Math.min(e,.15)*60),30+(calm?0:8*Math.max(0,.15-e)/.15),m.col);o.globalAlpha=1}else G.msg=null}}
 
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
@@ -688,7 +697,7 @@ function frame(now){
     $('liveD').textContent=Math.max(0,Math.round(b.z));if(b.t>1.200)$('liveS').textContent=Math.abs(b.x)>G.V.half?'Outside the grid':b.hops?'In the grid':'Yards';
   }
   const am=$('aim'),amOn=G.ph==='swing'&&!G.n&&$('sheet').hidden;if(am.hidden===amOn)am.hidden=!amOn;
-  const ffOn=G.ph==='fly'&&G.b&&G.b.t>.55&&(G.mode==='pure'||G.b.dead||G.b.combo>=T.HOPS||!G.b.air&&!G.b.late||G.landIn>1.4),fb=$('ff');if(fb.hidden===ffOn)fb.hidden=!ffOn;if(ffOn){const cl=(G.mode==='arcade'?'arc':'')+(Math.abs(G.b.air?G.land.x:G.b.x)>G.V.half?' out':'');if(fb.className!==cl)fb.className=cl;if(fb.getAttribute('aria-pressed')!==String(!!G.ff))fb.setAttribute('aria-pressed',!!G.ff)}
+  const ffOn=G.ph==='fly'&&G.b&&G.b.t>.55&&(G.mode==='pure'||now-G.strikeT>1500)&&(G.mode==='pure'||G.b.dead||G.b.combo>=T.HOPS||!G.b.air&&!G.b.late||G.landIn>1.4),fb=$('ff');if(fb.hidden===ffOn)fb.hidden=!ffOn;if(ffOn){const cl=(G.mode==='arcade'?'arc':'')+(Math.abs(G.b.air?G.land.x:G.b.x)>G.V.half?' out':'');if(fb.className!==cl)fb.className=cl;if(fb.getAttribute('aria-pressed')!==String(!!G.ff))fb.setAttribute('aria-pressed',!!G.ff)}
   if((G.ph==='fly'||G.ph==='result')&&G.b){const b=G.b,go=clamp((b.t-1)/1.500,0,1),k=1-Math.exp(-dt*(2+5*go)*(G.ff?3:1));
     if(go>0){cam.z=lerp(cam.z,b.z-19,k);cam.x=lerp(cam.x,b.x*.92,k);cam.y=lerp(cam.y,b.y*.94+(b.hops?6.5:5),k)}}
   let sx=0,sy=0;if(G.shake>.3){sx=rnd(-1,1)*G.shake;sy=rnd(-1,1)*G.shake;G.shake*=.86}
@@ -705,7 +714,7 @@ addEventListener('keydown',e=>{if(e.repeat&&!e.key.startsWith('Arrow')||!$('menu
 addEventListener('touchend',()=>ac(),{passive:true});
 $('aimL').onclick=()=>setAim(-1);$('aimR').onclick=()=>setAim(1);$('aim').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setAim(0,+b.dataset.e));$('ff').onclick=e=>{e.currentTarget.blur();fast()};$('pureBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('pure')};$('arcBtn').onclick=e=>{ac();e.currentTarget.blur();newSet('arcade')};
 for(const[id,f]of[['kitS','std'],['kitO','own']])$(id).onclick=()=>{kit=f;save();menuText()};
-$('skBtn').onclick=skills;$('recBtn').onclick=records;$('howBtn').onclick=()=>{$('calRow').hidden=$('how').hidden=!$('how').hidden};$('calBtn').onclick=()=>{ac();startCal()};
+$('skBtn').onclick=skills;$('recBtn').onclick=records;$('howBtn').onclick=()=>{$('calRow').hidden=$('how').hidden=!$('how').hidden};$('calBtn').onclick=()=>{ac();startCal()};$('calFix').onclick=()=>{cal=clamp(habit(),-120,120);save();calText()};$('calZero').onclick=()=>{cal=0;save();calText()};
 for(const[id,f]of[['fmtL','long'],['fmtA','avg']])$(id).onclick=()=>{fmt=f;save();menuText()};
 $('homeBtn').onclick=e=>{e.currentTarget.blur();menu()};$('sndBtn').onclick=()=>{sound=!sound;save();menuText()};$('tourBtn').onclick=()=>{ac();tourSheet()};$('dayBtn').onclick=()=>{ac();daySheet()};
 addEventListener('resize',()=>{size();if(G.ph!=='fly'&&G.ph!=='result')cam.y=teeH()});
