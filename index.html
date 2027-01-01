@@ -68,6 +68,7 @@ h1 span+span i{background-color:var(--red)}
 .lb{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:16px}.lb td{padding:4px 0;border-top:1px solid var(--line)}.lb td:first-child{width:26px;font-weight:700}.lb td:nth-child(3){text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif}.lb .me td{background:var(--gold)}.lb .me td:first-child{padding-left:5px}.lb .me td:last-child{padding-right:5px}.lb td{white-space:nowrap}.lb th{font-size:13px;font-weight:600;text-align:right;padding:0 0 3px 8px;white-space:nowrap}.lb th:first-child{text-align:left;padding-left:0}.lb .ld{text-align:right;font-size:16px;color:#4b6152}.lb.ev td{padding:3px 0}.lb.ev td:last-child{text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif;width:74px}.lb.ev td:nth-child(3){width:66px}.lb.ev td.ld{font:500 16px/1 Barlow,sans-serif}
 .lgs{margin-top:12px!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}.lgs button{min-height:44px;padding:0 2px;font-size:14px;background:#e3ebdd}.lgs button[aria-checked=true]{background:var(--deep);color:#fff}.lgs button:disabled{color:#5c6f62;background:#f0f4ec;cursor:default}.lb .up td:first-child{color:var(--red)}.lb td.pt{width:44px;font:600 15px/1 Barlow,sans-serif;text-align:right}.stop.solo{grid-template-columns:minmax(0,1fr) auto}.stop i{font:700 20px/1 "Barlow Condensed",sans-serif}
 .stop{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 10px;align-items:center;border-top:2px solid var(--line);padding:8px 0}.stop b{font-size:22px;line-height:1.1;display:block}.stop span{font-size:14px;font-weight:600;color:#3d5a47;line-height:1.25;display:block}.stop button{padding:0 4px;background:var(--red);color:#fff;font-size:16px}.stop button.use{background:var(--deep)}.stop button:disabled{background:#e3ebdd;color:#5c6f62;cursor:default}.stop .n{color:var(--red)}
+.cond{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}.cond div{background:#e3ebdd;border-radius:6px;padding:6px 9px}.cond dt{font-size:13px;font-weight:600;color:#3d5a47;line-height:1.1}.cond dd{margin:2px 0 0;font-weight:700;font-size:15px;line-height:1.15;display:flex;gap:5px;align-items:center}.cond svg{width:18px;flex:none}#result p.tip{margin:0 0 10px;font-size:15px}#result p.std{margin:0 0 10px;font-size:15px;font-weight:600}.two.gear{margin:0 0 8px}.two.gear button{border:2px solid #12331f33;font-size:17px;min-height:54px}.gear small{display:block;font-size:13px;font-weight:600;color:#3d5a47;margin-bottom:2px}
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}.two button{padding:0 6px;background:#e3ebdd;font-size:15px}
 </style>
 </head>
@@ -125,12 +126,22 @@ const T={
 const STD={v:1,z:1,c:1,p:1,g:1,up:13.5,w:1,run:1,red:1,rs:1};
 const DRV=[
   {n:'Standard',cost:0,t:'No strengths, no weaknesses.',col:['#c8202b','#ff7a6d']},
-  {n:'Fairway Finder',cost:4000,t:'Bigger target and straighter misses, but shorter.',col:['#3c78c8','#8fbcf0'],v:.974,z:1.1,c:.9},
-  {n:'Low Spin',cost:6000,t:'Longer off the face, with a smaller target.',col:['#20262b','#7d8c94'],v:1.035,z:.85},
-  {n:'Persimmon',cost:8000,t:'Slower, smoother swing. Old wood is a bit shorter.',col:['#7a3f1d','#c98b5c'],v:.978,p:1.16},
-  {n:'Stinger',cost:10000,t:'Flies low, barely feels the wind and runs. Carries less.',col:['#f0a92a','#ffe98a'],up:10,w:.35,run:1.22,v:.982},
-  {n:'Redline',cost:16000,t:'Tames red loads. Smaller target on every swing.',col:['#8a2be2','#d3a6ff'],z:.88,red:.1,rs:.35}
+  {n:'Fairway Finder',cost:12000,t:'Bigger target and straighter misses, but shorter.',col:['#3c78c8','#8fbcf0'],v:.974,z:1.1,c:.9},
+  {n:'Low Spin',cost:18000,t:'Longer off the face, with a smaller target.',col:['#20262b','#7d8c94'],v:1.035,z:.85},
+  {n:'Persimmon',cost:24000,t:'Slower, smoother swing. Old wood is a bit shorter.',col:['#7a3f1d','#c98b5c'],v:.978,p:1.16},
+  {n:'Stinger',cost:30000,t:'Flies low, barely feels the wind and runs. Carries less.',col:['#f0a92a','#ffe98a'],up:10,w:.35,run:1.22,v:.982},
+  {n:'Redline',cost:45000,t:'Tames red loads. Smaller target on every swing.',col:['#8a2be2','#d3a6ff'],z:.88,red:.1,rs:.35}
 ].map(d=>({...STD,...d}));
+/* balls: the same numbers, put on top of the driver (up is added, the rest multiply). firm is how much the ball feels the ground: above 0 it gains on firm turf and loses on soft, below 0 the other way */
+const BALL=[
+  {n:'Standard',cost:0,t:'Does everything, suits nowhere in particular.',col:['#fbfcf7','#c9d3d6']},
+  {n:'Long Ball',cost:6000,t:'Faster off the face, but misses curve more.',col:['#ff7a6d','#c8202b'],v:1.015,c:1.18},
+  {n:'Wind Cutter',cost:9000,t:'Holds up in a headwind and barely drifts. Wastes a tailwind.',col:['#8fbcf0','#3c78c8'],w:.35},
+  {n:'Skipper',cost:9000,t:'Low spin. Races on over firm ground, dies on soft.',col:['#ffd23e','#c79a12'],firm:1.5,v:.998},
+  {n:'Floater',cost:12000,t:'High spin. Rides a tailwind and copes with soft ground. Poor into wind or on firm.',col:['#d3a6ff','#8a2be2'],w:1.5,firm:-.9,v:1.003},
+  {n:'Straight Shot',cost:12000,t:'Less side spin, so misses curve less. A bit shorter.',col:['#a9d68a','#57963d'],c:.88,v:.985}
+].map(d=>({...STD,up:0,firm:0,...d}));
+const mix=(d,b)=>({...d,up:d.up+b.up,...Object.fromEntries(['v','z','c','p','g','w','run'].map(k=>[k,d[k]*b[k]])),firm:b.firm,ball:b});
 /* flight choice: up degrees added, w wind effect, run bounce and roll. AIM is one step, 5 yards at 400 */
 const FL={'-1':{up:-4,w:.45,run:1.1},0:{up:0,w:1,run:1},1:{up:5,w:1.3,run:.9}},AIM=Math.atan(5/400),AIMMAX=8;
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
@@ -145,25 +156,25 @@ function size(){W=innerWidth;H=innerHeight;px=Math.max(2,Math.round(H/420));SW=M
   HOR=Math.round(SH*.37);F=SH*.48;BALLROW=Math.round(SH*.85);R=Math.min(62,SW*.37)*px;makeSky()}
 
 /* ---------- storage and sound ---------- */
-const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{},lv:0,at:0,s:{},w:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0,hits=[];let pts=0,kit='std',drv=0,owned=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
-const skWorth=k=>Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0),worth=(p,k,o)=>p+skWorth(k)+o.reduce((t,i)=>t+DRV[i].cost,0);
+const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgOwn:0,arcadeAvgOwn:0,pureTot:0,arcadeTot:0,pureTotOwn:0,arcadeTotOwn:0,dayL:0,dayA:0},AWD={};let trn={open:0,pl:{},lv:0,at:0,s:{},w:{}},dy={key:'',L:{b:0,t:0},A:{b:0,t:0}},dn=0,me={uid:'',name:'',g:'',q:[]};let car=0,cal=0,hits=[];let pts=0,kit='std',drv=0,owned=[0],bal=0,ownB=[0],tab='sk',rtab='best';const SK={s:0,t:0,c:0};let sound=true,fmt='long',steered=0;const bk=()=>G.mode+(G.fmt==='avg'?'Avg':'')+(G.own?'Own':'');
+const skWorth=k=>Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0),worth=(p,k,o,b)=>p+skWorth(k)+o.reduce((t,i)=>t+DRV[i].cost,0)+b.reduce((t,i)=>t+BALL[i].cost,0);
 let paid=0; // what the skills really cost, so a reset never gives back more. Saves without it were bought at half today's prices
 /* takes in a saved game: keeps the better of each best, and whichever kit has more earned in it */
 const groupOf=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 function take(s,here){if(here&&s.mk===2){cal=clamp(Math.round(+s.cal)||0,-120,120);hits=(Array.isArray(s.hits)?s.hits:[]).map(x=>Math.round(+x)||0).slice(-15)}const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
   for(const k of['pure','arcade'])for(const o of['','Own'])if(!n(s[k+'Tot'+o])&&n(s[k+'Avg'+o]))best[k+'Tot'+o]=Math.max(best[k+'Tot'+o],n(s[k+'Avg'+o])*6); // saves from before totals were kept
-  const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])];
-  if(worth(n(s.pts),sk,ow)>=worth(pts,SK,owned)){pts=n(s.pts);Object.assign(SK,sk);paid=Math.min(skWorth(sk),s.paid===undefined?skWorth(sk)/2:n(s.paid));owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
-  car=Math.max(car,s.car===undefined?(pts+worth(pts,SK,owned))/2:n(s.car));
+  const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])],ob=[...new Set([0,...(Array.isArray(s.ownB)?s.ownB:[]).filter(i=>BALL[i])])];
+  if(worth(n(s.pts),sk,ow,ob)>=worth(pts,SK,owned,ownB)){ownB=ob;bal=ob.includes(s.bal)?s.bal:0;pts=n(s.pts);Object.assign(SK,sk);paid=Math.min(skWorth(sk),s.paid===undefined?skWorth(sk)/2:n(s.paid));owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
+  car=Math.max(car,s.car===undefined?pts+(skWorth(SK)+owned.reduce((t,i)=>t+DRV[i].cost,0)/3)/2:n(s.car));
   const q=s.tour||{};trn.open=Math.max(trn.open,Math.min(9,n(q.open)));for(let i=0;i<20;i++){const v=n((q.pl||{})[i]);if(v)trn.pl[i]=Math.min(trn.pl[i]||9,v)}
   const olv=trn.lv;trn.lv=Math.min(4,Math.max(trn.lv,n(q.lv),q.lv===undefined?n(q.open)/3|0:0));trn.at=q.at===undefined||trn.lv>olv&&n(q.lv)!==trn.lv?trn.lv:Math.min(trn.lv,n(q.at));
-  for(let l=0;l<5;l++){const v=n((q.w||{})[l]),x=(q.s||{})[l];if(v)trn.w[l]=Math.min(trn.w[l]||9,v);if(x&&Array.isArray(x.p)&&x.p.length===8&&n(x.i)<4&&(!trn.s[l]||n(x.i)>trn.s[l].i))trn.s[l]={i:n(x.i),p:x.p.map(n),f:(Array.isArray(x.f)?x.f:[]).map(n),m:x.m&&x.m.ev&&Array.isArray(x.m.balls)&&x.m.wind?x.m:null}}
+  for(let l=0;l<5;l++){const v=n((q.w||{})[l]),x=(q.s||{})[l];if(v)trn.w[l]=Math.min(trn.w[l]||9,v);if(x&&Array.isArray(x.p)&&x.p.length===8&&n(x.i)<4&&(!trn.s[l]||n(x.i)>trn.s[l].i))trn.s[l]={i:n(x.i),p:x.p.map(n),f:(Array.isArray(x.f)?x.f:[]).map(n),wd:x.wd&&n(x.wd.i)<20?{i:n(x.wd.i),along:Math.round(+x.wd.along)||0,cross:Math.round(+x.wd.cross)||0}:undefined,m:x.m&&x.m.ev&&Array.isArray(x.m.balls)&&x.m.wind?x.m:null}}
   dn=Math.max(dn,n(s.dn));
   const e=s.dy;if(e&&/^\d{8}$/.test(e.key)&&e.key>=dy.key){if(e.key>dy.key)dy={key:e.key,L:{b:0,t:0},A:{b:0,t:0}};for(const k of['L','A'])dy[k]={b:Math.max(dy[k].b,n((e[k]||{}).b)),t:Math.max(dy[k].t,Math.min(3,n((e[k]||{}).t)))}}
  for(const k in s.aw||{})if(s.aw[k])AWD[k]=1;
   const w=s.me;if(w&&!me.name&&/^[a-z0-9]{20}$/.test(w.uid))me={uid:w.uid,name:String(w.name||'').slice(0,16),g:groupOf(w.g),q:(Array.isArray(w.q)?w.q:[]).filter(x=>x&&/^[LA]\d{8}$/.test(x.k)&&x.v>0).slice(-6).map(x=>({k:x.k,v:n(x.v)}))};
   fmt=s.fmt==='avg'?'avg':'long';steered=Math.max(steered,n(s.steered));sound=s.sound!==false}
-const pack=()=>({...best,sound,fmt,steered,pts,paid,kit,sk:SK,drv,owned,car,aw:AWD,cal,hits,mk:2,tour:trn,dy,dn,me});
+const pack=()=>({...best,sound,fmt,steered,pts,paid,kit,sk:SK,drv,owned,bal,ownB,car,aw:AWD,cal,hits,mk:2,tour:trn,dy,dn,me});
 try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'),true)}catch(e){}
 const setNow=()=>({mode:G.mode,aim:G.aim,el:G.el,ev:G.ev,fmt:G.fmt,own:G.own,balls:G.balls,wind:G.wind,pads:G.pads}),keepSet=on=>{try{on?localStorage.setItem('longdriveSet',JSON.stringify(setNow())):localStorage.removeItem('longdriveSet')}catch(e){}};
 const save=()=>{try{localStorage.setItem('longdrive',JSON.stringify(pack()))}catch(e){}};
@@ -296,7 +307,7 @@ function makeSky(){document.body.style.background=G.V.rough[1];const V=G.V;SKY=s
     const h2=V.sea?2:3+2.5*Math.sin(x*.06+2)+hash(x)*2|0;g.fillStyle=V.hill[1];g.fillRect(x,HOR-h2,1,h2+1)}})}
 
 /* ---------- game state ---------- */
-const G={V:STOPS[0],ev:null,aim:0,el:0,dr:DRV[0],sk:{s:0,t:0,c:0},own:false,ph:'menu',mode:'pure',fmt:'long',balls:[],wind:{along:0,cross:0},pads:[],n:0,mph:T.START,th0:20,t0:0,P:T.PERIOD,rev:0,loadRev:-1,seen:-1,tick:-1,b:null,trail:[],msg:null,shake:0,fx:[],strikeT:0,peak:0,taught:false};
+const G={V:STOPS[0],ev:null,aim:0,el:0,dr:mix(DRV[0],BALL[0]),sk:{s:0,t:0,c:0},own:false,ph:'menu',mode:'pure',fmt:'long',balls:[],wind:{along:0,cross:0},pads:[],n:0,mph:T.START,th0:20,t0:0,P:T.PERIOD,rev:0,loadRev:-1,seen:-1,tick:-1,b:null,trail:[],msg:null,shake:0,fx:[],strikeT:0,peak:0,taught:false};
 const cam={x:0,y:9,z:-9};
 const teeH=()=>(BALLROW-HOR)*9/F;
 const reds=()=>clamp(G.n-T.RED,0,T.GOLD-T.RED),golds=()=>Math.max(0,G.n-T.GOLD),tame=a=>lerp(a[0],a[1],(G.sk.t+G.sk.c)/2/T.TOP),period=()=>T.PERIOD*T.QUICKER**Math.min(G.n,T.GOLD)*T.GOLDQUICK**golds()*G.dr.p,
@@ -304,18 +315,29 @@ const reds=()=>clamp(G.n-T.RED,0,T.GOLD-T.RED),golds=()=>Math.max(0,G.n-T.GOLD),
   wide=()=>1+T.TIMEUP*G.sk.t;
 const hitZone=()=>T.HITZONE*T.SHRINK**Math.min(G.n,T.GOLD)*tame(T.GOLDSHRINK)**golds()*T.REDSHRINK**(reds()*G.dr.rs)*wide()*G.dr.z,loadZone=()=>Math.min(50,T.LOADZONE*(.5+.5*T.SHRINK**G.n)*wide());
 const seen=now=>theta(now+T.LEAD); // where the marker appears on screen
+const turf=()=>G.V.run*(1+G.dr.firm*(G.V.run-1));
 const theta=t=>G.th0+(t-G.t0)/1000*360/G.P;
 const say=(t,col,y)=>{G.msg={t,col:col||'#fff',at:performance.now(),y:y||0}};
 const windAt=(v,q=Math.random)=>({along:Math.round(v.wind[0]+q()*(v.wind[1]-v.wind[0])),cross:Math.round((q()*2-1)*v.wind[2])});
+/* the wind at a tour venue is drawn once a season, so the forecast holds and leaving cannot change it */
+const windFor=ev=>{const q=season(ev.lv);if(!q.wd||q.wd.i!==ev.i)q.wd={i:ev.i,...windAt(STOPS[ev.i])};return{along:q.wd.along,cross:q.wd.cross}};
 /* a set is quick play, a tour stop (ev.t tour) or a daily challenge (ev.t day) */
 function newSet(mode,keep,ev){ev=keep?keep.ev:ev;G.ev=ev||null;const tr=ev&&ev.t==='tour',dl=ev&&ev.t==='day',spec=dl&&daily(ev.key);
   G.V=tr?STOPS[ev.i]:dl?spec.v:{...STOPS[0],wind:[-10,14,9]};makeSky();G.mode=ev?'pure':mode;G.fmt=tr?G.V.fmt:dl?(ev.k==='A'?'avg':'long'):keep?keep.fmt||'long':fmt;G.own=tr||(!dl&&(keep?!!keep.own:kit==='own'));
-  G.sk=G.own?{...SK}:{s:0,t:0,c:0};G.dr=G.own?DRV[drv]:DRV[0];G.aim=keep?clamp(Math.round(+keep.aim)||0,-AIMMAX,AIMMAX):0;G.el=keep&&FL[keep.el]?+keep.el:0;G.earned=0;G.rec=false;G.balls=keep?keep.balls:[];G.wind=keep?keep.wind:dl?spec[ev.k]:windAt(G.V);
+  G.sk=G.own?{...SK}:{s:0,t:0,c:0};G.dr=G.own?mix(DRV[drv],BALL[bal]):mix(DRV[0],BALL[0]);G.aim=keep?clamp(Math.round(+keep.aim)||0,-AIMMAX,AIMMAX):0;G.el=keep&&FL[keep.el]?+keep.el:0;G.earned=0;G.rec=false;G.balls=keep?keep.balls:[];G.wind=keep?keep.wind:dl?spec[ev.k]:tr?windFor(ev):windAt(G.V);
   G.pads=keep?keep.pads:G.mode==='arcade'?[0,1,2,3].map(i=>({z:rnd(300,335)+i*62,x:rnd(-20,20)})):[];
   $('sheet').hidden=$('menu').hidden=true;$('hud').hidden=false;if(ev&&!keep)intro();else readyBall()}
 /* before a tour or daily event: what kind it is and what a good score looks like */
 function intro(){readyBall();G.ph='menu';const e=G.ev,av=G.fmt==='avg',t=e.t==='tour';hud();
-  $('result').innerHTML=`<h2>${av?'Average event':'Longest drive event'}</h2><p>${av?'<strong>All six balls count.</strong> Your score is their average, and a ball outside the grid counts as 0. One big drive will not win it, so keep them in.':'<strong>Only your best ball counts.</strong> Get one safely in the grid, then go for it.'}</p><p>${G.V.n}: ${G.V.t} ${t?(av?'An average of ':'A drive of ')+'about '+G.V.w+' yards should put you in the running.':'Your first ball uses one of your tries.'}</p><button class="go" id="introBtn">Start</button>`;
+  const V=G.V,w=G.wind,A=Math.abs(w.along),X=Math.abs(w.cross),ic=(d,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:${c}">${d}</svg>`;
+  const spd=Math.round(Math.hypot(A,X)),ar=ic(spd?`<path transform="rotate(${Math.round(Math.atan2(w.cross,w.along)*180/Math.PI)} 12 12)" d="M12 2l8 9h-5v11H9V11H4z" fill="currentColor"/>`:'<circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="3"/>',w.along>2?'#57963d':w.along<-2?'#c8202b':'#12331f');
+  const cells=[[ar,'Wind',spd?[A?A+(w.along>0?' helping':' into you'):'',X?X+(w.cross>0?' to the right':' to the left'):''].filter(Boolean).join(', '):'None'],
+    ['','Ground',V.run>=1.1?'Firm, runs on':V.run>=1.04?'A little firm':V.run<=.93?'Soft, little run':'Normal'],
+    ['','Air',V.air<=.96?'Thin, flies far':V.air>=1.03?'Heavy, shorter':'Normal'],['','Grid',V.half*2+' yards wide']];
+  const tip=w.along<=-6?'Into the wind, low and piercing beats high and floaty.':w.along>=6?'With the wind behind, height turns into distance.':X>=7?'A strong crosswind: aim off, or use something that ignores it.':V.run>=1.1?'Firm ground rewards a low ball that runs.':V.run<=.93?'Soft ground stops the run, so carry is everything.':'Calm enough to play what you trust.';
+  const gear=G.own?`<div class="two gear"><button data-g="dr"><small>Driver</small>${DRV[drv].n}</button><button data-g="ba"><small>Ball</small>${BALL[bal].n}</button></div>`:'<p class="std">Everyone plays this with the standard kit.</p>';
+  $('result').innerHTML=`<h2>${av?'Average event':'Longest drive event'}</h2><p>${av?'<strong>All six balls count.</strong> A ball outside the grid is a 0.':'<strong>Only your best ball counts.</strong> Get one in, then go for it.'} ${t?(av?'An average of ':'A drive of ')+'about '+V.w+' should put you in the running.':'Your first ball uses one of your tries.'}</p><dl class="cond">${cells.map(([i,k,v])=>`<div><dt>${k}</dt><dd>${i}${v}</dd></div>`).join('')}</dl><p class="tip">${tip}</p>${gear}<button class="go" id="introBtn">Start</button>`;
+  $('result').querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{tab=x.dataset.g;skills()});
   $('result').hidden=false;$('introBtn').onclick=()=>{ac();readyBall()}}
 function aimText(){const a=G.aim*5;$('aimV').innerHTML=a?`<small>Aim</small>${Math.abs(a)} yd ${a<0?'left':'right'}`:'<small>Aim</small>Straight';$('aimL').disabled=G.aim<=-AIMMAX;$('aimR').disabled=G.aim>=AIMMAX;$('aim').querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.e===G.el))}
 const setAim=(d,e)=>{if(G.ph!=='swing'||G.n)return;ac();G.aim=clamp(G.aim+d,-AIMMAX,AIMMAX);if(e!==undefined)G.el=e;tone(d?420+G.aim*18:480+G.el*90,.05,.12,'square');aimText()};
@@ -410,7 +432,7 @@ function daySheet(){const d=today(),sp=daily(d.key),dare=G.dare&&G.dare.key===d.
   $('skills').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{ac();if(today()[e.dataset.k].t<3)newSet('pure',null,{t:'day',k:e.dataset.k,key:dy.key})});if($('dayShare'))$('dayShare').onclick=e=>shareDay(e.currentTarget)}
 function readDare(){const q=/^#g=([A-Za-z0-9]{1,12})$/.exec(location.hash);if(q){me.g=groupOf(q[1]);lbv.all=false;lbv.msg=me.name?'You are now in '+me.g+'.':'You are in '+me.g+'. Add a nickname to show your scores.';requeue();save();try{history.replaceState(null,'',location.pathname)}catch(e){}return true}
   const m=/^#v=(\d{8})-(\d{1,3})-(\d{1,3})$/.exec(location.hash);if(m){G.dare={key:m[1],L:+m[2],A:+m[3]};try{history.replaceState(null,'',location.pathname)}catch(e){}return m[1]===dayKey()}}
-const canBuy=()=>Object.keys(SK).some(k=>SK[k]<T.TOP&&cost(k)<=pts)||DRV.some((d,i)=>!owned.includes(i)&&d.cost<=pts);
+const canBuy=()=>Object.keys(SK).some(k=>SK[k]<T.TOP&&cost(k)<=pts)||DRV.some((d,i)=>!owned.includes(i)&&d.cost<=pts)||BALL.some((d,i)=>!ownB.includes(i)&&d.cost<=pts);
 function menuText(){const a=fmt==='avg',own=kit==='own',x=(a?'Avg':'')+(own?'Own':'');for(const[id,k]of[['bestP','pure'],['bestA','arcade']])$(id).textContent=best[k+x]?'Best '+best[k+x]+' yards':k==='pure'?'Natural run':'Bounce and steer';
   $('fmtL').setAttribute('aria-checked',!a);$('fmtA').setAttribute('aria-checked',a);$('kitS').setAttribute('aria-checked',!own);$('kitO').setAttribute('aria-checked',own);
   const old=played();$('kitRow').hidden=!old;if(!old)$('how').hidden=$('calRow').hidden=false;$('skBtn').className=canBuy()?'dot':'';
@@ -435,7 +457,7 @@ AW.push(...[['six','Six from six','All six in the grid in the Average format',()
   ['pad','Trampolinist','Hit two bounce pads with one ball in Arcade',()=>lb()?.pad>=2],
   ['back','Back from the trees','Land outside the grid and finish in it in Arcade',()=>G.mode==='arcade'&&lb()?.in&&lb().wide],
   ['car1','10,000 yards','Earn 10,000 points in all',()=>car>=1e4],['car2','50,000 yards','Earn 50,000 points in all',()=>car>=5e4],['car3','100,000 yards','Earn 100,000 points in all',()=>car>=1e5],
-  ['skill','Fully trained','Take one skill to level 10',()=>Object.values(SK).some(v=>v>=T.TOP)],['bag','Full bag','Own every driver',()=>owned.length>=DRV.length]].map(a=>['Special',...a]));
+  ['skill','Fully trained','Take one skill to level 10',()=>Object.values(SK).some(v=>v>=T.TOP)],['bag','Full bag','Own every driver',()=>owned.length>=DRV.length],['balls','Deep pockets','Own every ball',()=>ownB.length>=BALL.length]].map(a=>['Special',...a]));
 const wins=()=>Object.values(trn.pl).filter(v=>v===1).length;
 AW.push(...[['t1','First win','Win at any tour venue',()=>wins()>0],['t7','League title','Finish top of any league',()=>Object.values(trn.w).includes(1)],['t2','National call-up','Reach the National League',()=>trn.lv>=1],['t8','On the road','Reach the Continental League',()=>trn.lv>=2],['t3','World class','Reach the World League',()=>trn.lv>=3],['t4','Among champions','Reach the Champions League',()=>trn.lv>=4],['t5','World champion','Finish top of the Champions League',()=>trn.w[4]===1],['t9','Unbeaten','Win all four venues in a season',()=>G.swept],['t6','Clean sweep','Win at all twenty venues',()=>wins()>=20],
   ['d1','Daily double','Set a daily drive and a daily average on the same day',()=>dy.L.b>0&&dy.A.b>0],['d2','Regular','Play the daily on 7 days',()=>dn>=7],['d3','Part of the furniture','Play the daily on 30 days',()=>dn>=30]].map(a=>['Tour and daily',...a]));
@@ -451,16 +473,17 @@ function records(){const n=AW.filter(a=>AWD[a[1]]).length,cell=v=>v?`<td>${yd(v)
   if(rtab==='move'){const say=t=>$('codeMsg').textContent=t;
     $('copyBtn').onclick=()=>{const o=$('codeOut');o.focus();o.select();o.setSelectionRange(0,o.value.length);const ok=()=>say('Copied.'),no=()=>say(document.execCommand('copy')?'Copied.':'Press and hold the code to copy it.');try{navigator.clipboard.writeText(o.value).then(ok,no)}catch(e){no()}};
     $('loadBtn').onclick=()=>{try{const m=/LD1\.([A-Za-z0-9+/=]+)/.exec($('codeIn').value.replace(/\s/g,''));const d=JSON.parse(atob(m[1]));if(!d||typeof d!=='object')throw 0;take(d);award();save();$('codeIn').value='';$('codeOut').value='LD1.'+btoa(JSON.stringify(pack()));say('Done. Your bests, points, kit and awards are here.')}catch(e){say('That code did not work. Copy the whole code and try again.')}}}}
-const shut=()=>{$('sheet').hidden=true;if(G.ph==='menu')menuText()};
-function drivers(head){
-  $('skills').innerHTML=head+DRV.map((d,i)=>{const own=owned.includes(i),on=drv===i;return`<div class="dv"><svg viewBox="0 0 17 14" aria-hidden="true"><path d="M2 0h2v2h1v2h1v2h1v2H5V6H4V4H3V2H2z" fill="#12181c"/><path d="M5 7h10v1h1v4h-1v1H4v-1H3V9h1V8h1z" fill="#12181c"/><path d="M5 8h10v4H4V9h1z" fill="${d.col[0]}"/><path d="M6 8h6v1H6z" fill="${d.col[1]}"/></svg><div><b>${d.n}</b><span>${d.t}</span></div><button data-d="${i}" class="${on?'on':own?'use':''}" ${!own&&d.cost>pts?'disabled':''} ${on?'aria-pressed="true"':''}>${on?'In the bag':own?'Use':'Buy<br>'+d.cost.toLocaleString('en-GB')}</button></div>`}).join('')+'<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>';
-  $('skills').querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{const i=+e.dataset.d;if(!owned.includes(i)){if(DRV[i].cost>pts)return;pts-=DRV[i].cost;owned.push(i);award();tone(990,.25,.14)}drv=i;kit='own';save();tone(660,.12,.2,'triangle');skills()})}
+const shut=()=>{$('sheet').hidden=true;if(G.ph!=='menu')return;menuText();if($('menu').hidden&&G.ev){if(G.own){G.sk={...SK};G.dr=mix(DRV[drv],BALL[bal])}intro()}};
+/* one list for both kinds of gear */
+function gearList(head){const ba=tab==='ba',L=ba?BALL:DRV,mine=ba?ownB:owned,cur=ba?bal:drv;
+  $('skills').innerHTML=head+L.map((d,i)=>{const own=mine.includes(i),on=cur===i;return`<div class="dv">${ba?`<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2z" fill="#12181c"/><path d="M4 1h6v1h2v2h1v6h-1v2h-2v1H4v-1H2v-2H1V4h1V2h2z" fill="${d.col[0]}"/><path d="M4 4h1v1H4zM7 3h1v1H7zM6 6h1v1H6zM9 5h1v1H9zM4 8h1v1H4zM8 8h1v1H8zM6 10h1v1H6z" fill="${d.col[1]}"/></svg>`:`<svg viewBox="0 0 17 14" aria-hidden="true"><path d="M2 0h2v2h1v2h1v2h1v2H5V6H4V4H3V2H2z" fill="#12181c"/><path d="M5 7h10v1h1v4h-1v1H4v-1H3V9h1V8h1z" fill="#12181c"/><path d="M5 8h10v4H4V9h1z" fill="${d.col[0]}"/><path d="M6 8h6v1H6z" fill="${d.col[1]}"/></svg>`}<div><b>${d.n}</b><span>${d.t}</span></div><button data-d="${i}" class="${on?'on':own?'use':''}" ${!own&&d.cost>pts?'disabled':''} ${on?'aria-pressed="true"':''}>${on?'In the bag':own?'Use':'Buy<br>'+d.cost.toLocaleString('en-GB')}</button></div>`}).join('')+'<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>';
+  $('skills').querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{const i=+e.dataset.d;if(!mine.includes(i)){if(L[i].cost>pts)return;pts-=L[i].cost;mine.push(i);award();tone(990,.25,.14)}if(ba)bal=i;else drv=i;kit='own';save();tone(660,.12,.2,'triangle');skills()})}
 function skills(){
-  const P=pts.toLocaleString('en-GB'),head=`<h2>My kit</h2><p><strong>${P} points.</strong> Every yard that finishes in the grid earns one, in any mode. Pick My kit on the menu to play with it. It has its own best scores.</p><div class="fmt" role="radiogroup" aria-label="Section"><button role="radio" id="tabS" aria-checked="${tab==='sk'}">Skills</button><button role="radio" id="tabD" aria-checked="${tab!=='sk'}">Drivers</button></div>`;
-  if(tab!=='sk')drivers(head);else{$('skills').innerHTML=head+
+  const P=pts.toLocaleString('en-GB'),head=`<h2>My kit</h2><p><strong>${P} points.</strong> Every yard that finishes in the grid earns one, in any mode. Pick My kit on the menu to play with it. It has its own best scores.</p><div class="fmt f3" role="radiogroup" aria-label="Section">${[['sk','Skills'],['dr','Drivers'],['ba','Balls']].map(([k,n])=>`<button role="radio" data-tab="${k}" aria-checked="${tab===k}">${n}</button>`).join('')}</div>`;
+  if(tab!=='sk')gearList(head);else{$('skills').innerHTML=head+
     SKT.map(([k,n,f])=>{const v=SK[k],top=v>=T.TOP;return`<div class="sk"><b>${n}</b><span>${v?f(v):'Not started'}${top?'':'. Next: '+f(v+1).toLowerCase()}</span><div class="pips" aria-label="Level ${v} of ${T.TOP}">${Array.from({length:T.TOP},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</div><button data-k="${k}" ${top||cost(k)>pts?'disabled':''}>${top?'Full':'Upgrade<br>'+cost(k).toLocaleString('en-GB')}</button></div>`}).join('')+
     `${paid?`<button class="quiet" id="refund">Reset skills, get ${yd(paid)} points back</button>`:''}<button class="mode red" id="skDone" style="min-height:52px;text-align:center;font-size:20px">Done</button>`}
-  $('sheet').hidden=false;$('tabS').onclick=()=>{tab='sk';skills()};$('tabD').onclick=()=>{tab='dr';skills()};
+  $('sheet').hidden=false;$('skills').querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>{tab=e.dataset.tab;skills()});
   $('skills').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(SK[k]>=T.TOP||cost(k)>pts)return;pts-=cost(k);paid+=cost(k);SK[k]++;kit='own';award();save();tone(660,.12,.2,'triangle');tone(990,.25,.14);skills()});
   if(paid&&$('refund'))$('refund').onclick=()=>{pts+=paid;paid=0;for(const k in SK)SK[k]=0;save();skills()};
   $('skDone').onclick=shut}
@@ -485,7 +508,7 @@ function calText(){const h=habit(),off=h===null?0:h-cal,w=v=>Math.abs(v)+' ms '+
   $('calMsg').textContent=(h===null?'Feels early or late? This lines the game up with your phone.':Math.abs(off)<8?'Your last '+hits.length+' hits are centred. No change needed.':'Your last '+hits.length+' hits were typically '+w(off)+'.')+(cal?' The game is allowing for '+w(cal)+'.':'');
   $('calFix').hidden=!fix;$('calFix').textContent='Allow for it';$('calZero').hidden=!cal}
 /* timing setup: ten taps at the top, and the middle error becomes this phone's offset */
-function startCal(){G.ph='cal';G.cal=[];G.n=0;G.mph=T.START;G.P=1.3;G.th0=30;G.t0=performance.now();G.msg=null;G.dr=DRV[0];G.sk={s:0,t:0,c:0};$('menu').hidden=true}
+function startCal(){G.ph='cal';G.cal=[];G.n=0;G.mph=T.START;G.P=1.3;G.th0=30;G.t0=performance.now();G.msg=null;G.dr=mix(DRV[0],BALL[0]);G.sk={s:0,t:0,c:0};$('menu').hidden=true}
 function tapCal(t){const a=((theta(t)%360)+360)%360,e=(a-180)/360*G.P*1000;if(Math.abs(e)>220)return;
   G.cal.push(e);G.pulse=performance.now();tone(520,.08,.2,'triangle');
   if(G.cal.length>=10){const v=G.cal.slice(2).sort((x,y)=>x-y);cal=clamp(Math.round((v[3]+v[4])/2),-120,120);hits=[];save();menu();$('calRow').hidden=false;$('calMsg').textContent=Math.abs(cal)<8?'All set: your taps are right on the beat.':'All set: adjusted by '+Math.abs(cal)+' ms because you tap a touch '+(cal<0?'early':'late')+'.'}}
@@ -513,7 +536,7 @@ function bounce(b,now){
   const vh=Math.hypot(b.vx,b.vz),fall=-b.vy;let word='';
   const pad=G.pads.find(p=>Math.hypot(p.x-b.x,p.z-b.z)<7);
   const tap=G.tap,off=tap?Math.abs(tap.t-now):999,live=G.mode==='arcade'&&b.combo<T.HOPS&&!b.dead;
-  b.vy=Math.min(fall*.4,6.5)*(b.hops>1?.85:1);const keep=Math.min(.9,(b.hops===1?.62:.7)*G.dr.run*FL[G.el].run*G.V.run);let k=keep;
+  b.vy=Math.min(fall*.4,6.5)*(b.hops>1?.85:1);const keep=Math.min(.9,(b.hops===1?.62:.7)*G.dr.run*FL[G.el].run*turf());let k=keep;
   b.y=.001;
   if(live&&tap&&off<=T.GOODMS)boost(b,off<=T.PERFMS,tap.dir,vh);
   else{b.vx*=k;b.vz*=k;b.late={t:now,vh};if(live&&tap){say('Too early','#ffb0a0');b.late=null}}
@@ -532,7 +555,7 @@ function tapFly(t,x){const b=G.b;if(G.mode==='pure'){fast();return}if(G.mode!=='
   if(b.air&&G.landIn<.8&&!G.tap)G.tap={t,dir}}
 function step(dt,now){const b=G.b;b.t+=dt;
   if(b.air){air(b,dt);b.lt=(b.lt||0)+dt;G.peak=Math.max(G.peak,b.y);if(b.y<=0&&b.vy<0)bounce(b,now)}
-  else{const s=Math.hypot(b.vx,b.vz),d=Math.max(0,s-9.5/G.V.run**2*dt);if(s>0){b.vx*=d/s;b.vz*=d/s}b.x+=b.vx*dt;b.z+=b.vz*dt;
+  else{const s=Math.hypot(b.vx,b.vz),d=Math.max(0,s-9.5/turf()**2*dt);if(s>0){b.vx*=d/s;b.vz*=d/s}b.x+=b.vx*dt;b.z+=b.vz*dt;
     if(b.late&&now-b.late.t>T.GOODMS)b.late=null;if(d<=.3)rest()}}
 function rest(){const b=G.b,inn=Math.abs(b.x)<=G.V.half,d=Math.max(0,Math.round(b.z)),was=longest(),e=G.ev,tour=e&&e.t==='tour',day=e&&e.t==='day';G.balls.push({d,in:inn,x:b.x,l:b.l,q:b.q,wide:b.wide,pad:b.pads,hop:b.combo});G.ph='result';G.restT=performance.now();
   if(inn){pts+=d;car+=d;G.earned+=d}
@@ -642,14 +665,14 @@ function golfer(now){
   c.drawImage(gA,Math.round(X),Math.round(Y),Math.round(GW*m),Math.round(GH*m));
 }
 function ballDraw(now){
-  if(G.ph==='swing'||G.ph==='menu'||G.ph==='cal'){const x=SW>>1;c.fillStyle='#e8a13c';c.fillRect(x-1,BALLROW+1,2,4);c.fillStyle='#12181c';c.fillRect(x-3,BALLROW-4,6,6);if(G.V.neon){c.globalAlpha=.3;blob(c,x,BALLROW-1,7,'#d8ff3a');c.globalAlpha=1}c.fillStyle=G.V.neon?'#d8ff3a':'#fff';c.fillRect(x-2,BALLROW-3,4,4);return}
+  if(G.ph==='swing'||G.ph==='menu'||G.ph==='cal'){const x=SW>>1;c.fillStyle='#e8a13c';c.fillRect(x-1,BALLROW+1,2,4);c.fillStyle='#12181c';c.fillRect(x-3,BALLROW-4,6,6);if(G.V.neon){c.globalAlpha=.3;blob(c,x,BALLROW-1,7,'#d8ff3a');c.globalAlpha=1}c.fillStyle=G.V.neon?'#d8ff3a':G.dr.ball.col[0];c.fillRect(x-2,BALLROW-3,4,4);return}
   const b=G.b,N=G.V.neon;if(!b)return;let pr=null;
   G.trail.forEach((t,i)=>{const p=pj(t.x,t.y,t.z);if(p&&pr&&p.d>2){pix(c,pr.x,pr.y,p.x,p.y,p.d<40?2:1,N?(i>>2&1?'#ff3fd0':'#2ff3ff'):t.h>1?'#ffd23e':G.trail.length-i<8?'#fff':'#ff6a5e')}pr=p&&p.d>2?p:null});
   const g=pj(b.x,0,b.z),p=pj(b.x,b.y,b.z);if(!p)return;const r=clamp(Math.round(p.k*.17),2,6);
   if(g&&g.y<SH){c.fillStyle='#0e2a1988';c.fillRect(Math.round(g.x-r),Math.round(g.y),r*2,Math.max(1,r>>1))}
   if(N){c.globalAlpha=.3;blob(c,Math.round(p.x),Math.round(p.y)-r,r*3,'#d8ff3a');c.globalAlpha=1}
   if(b.wet)return;
-  c.fillStyle='#12181c';c.fillRect(Math.round(p.x)-r-1,Math.round(p.y)-r*2,r*2+2,r*2);c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2-1,r*2,r*2+2);c.fillStyle=N?'#d8ff3a':'#fff';c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2,r*2,r*2);c.fillStyle=N?'#8fe000':'#c9d3d6';c.fillRect(Math.round(p.x)-r,Math.round(p.y)-1,r*2,1)}
+  c.fillStyle='#12181c';c.fillRect(Math.round(p.x)-r-1,Math.round(p.y)-r*2,r*2+2,r*2);c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2-1,r*2,r*2+2);c.fillStyle=N?'#d8ff3a':G.dr.ball.col[0];c.fillRect(Math.round(p.x)-r,Math.round(p.y)-r*2,r*2,r*2);c.fillStyle=N?'#8fe000':'#c9d3d6';c.fillRect(Math.round(p.x)-r,Math.round(p.y)-1,r*2,1)}
 
 /* ---------- drawing: crisp swing ring and words ---------- */
 const FN='"Barlow Condensed",Barlow,sans-serif';
@@ -727,7 +750,7 @@ for(const[id,f]of[['fmtL','long'],['fmtA','avg']])$(id).onclick=()=>{fmt=f;save(
 $('homeBtn').onclick=e=>{e.currentTarget.blur();menu()};$('sndBtn').onclick=()=>{sound=!sound;save();menuText()};$('tourBtn').onclick=()=>{ac();tourSheet()};$('dayBtn').onclick=()=>{ac();daySheet()};
 addEventListener('resize',()=>{size();if(G.ph!=='fly'&&G.ph!=='result')cam.y=teeH()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.ph==='swing')readyBall()});
-window.LD={period,cap,FL,AIM,setAim,PR,shore,STOPS,LG,PTS,ladder,season,trn,rivals,table,daily,dayKey,newSet,AW,AWD,award,pack,best,SK,DRV,step,G,T,theta,toLand,hitZone,strike,readyBall};
+window.LD={turf,BALL,mix,windFor,period,cap,FL,AIM,setAim,PR,shore,STOPS,LG,PTS,ladder,season,trn,rivals,table,daily,dayKey,newSet,AW,AWD,award,pack,best,SK,DRV,step,G,T,theta,toLand,hitZone,strike,readyBall};
 award();size();{let k;try{k=localStorage.longdriveSet}catch(e){}menu();if(k)try{localStorage.longdriveSet=k}catch(e){}}const dared=readDare();requestAnimationFrame(frame);
 const hot=window.claude?.hot,start=d=>{if(d&&d.mode&&d.balls&&d.balls.length<T.BALLS)newSet(d.mode,d)};
 hot?.snapshot?.(()=>G.ph==='menu'?{}:setNow());
