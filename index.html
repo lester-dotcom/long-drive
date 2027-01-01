@@ -148,7 +148,7 @@ const best={pure:0,arcade:0,pureAvg:0,arcadeAvg:0,pureOwn:0,arcadeOwn:0,pureAvgO
 const worth=(p,k,o)=>p+Object.values(k).reduce((t,n)=>t+n*T.COST+T.COSTUP*n*(n-1)/2,0)+o.reduce((t,i)=>t+DRV[i].cost,0);
 /* takes in a saved game: keeps the better of each best, and whichever kit has more earned in it */
 const groupOf=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
-function take(s,here){if(here){cal=clamp(Math.round(+s.cal)||0,-120,120);hits=(Array.isArray(s.hits)?s.hits:[]).map(x=>Math.round(+x)||0).slice(-15)}const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
+function take(s,here){if(here&&s.mk===2){cal=clamp(Math.round(+s.cal)||0,-120,120);hits=(Array.isArray(s.hits)?s.hits:[]).map(x=>Math.round(+x)||0).slice(-15)}const n=v=>Math.max(0,Math.round(+v)||0);for(const k in best)best[k]=Math.max(best[k],n(s[k]));
   for(const k of['pure','arcade'])for(const o of['','Own'])if(!n(s[k+'Tot'+o])&&n(s[k+'Avg'+o]))best[k+'Tot'+o]=Math.max(best[k+'Tot'+o],n(s[k+'Avg'+o])*6); // saves from before totals were kept
   const sk={};for(const k in SK)sk[k]=clamp(n((s.sk||{})[k]),0,T.TOP);const ow=[...new Set([0,...(Array.isArray(s.owned)?s.owned:[]).filter(i=>DRV[i])])];
   if(worth(n(s.pts),sk,ow)>=worth(pts,SK,owned)){pts=n(s.pts);Object.assign(SK,sk);owned=ow;drv=ow.includes(s.drv)?s.drv:0;kit=s.kit==='own'?'own':'std'}
@@ -161,7 +161,7 @@ function take(s,here){if(here){cal=clamp(Math.round(+s.cal)||0,-120,120);hits=(A
  for(const k in s.aw||{})if(s.aw[k])AWD[k]=1;
   const w=s.me;if(w&&!me.name&&/^[a-z0-9]{20}$/.test(w.uid))me={uid:w.uid,name:String(w.name||'').slice(0,16),g:groupOf(w.g),q:(Array.isArray(w.q)?w.q:[]).filter(x=>x&&/^[LA]\d{8}$/.test(x.k)&&x.v>0).slice(-6).map(x=>({k:x.k,v:n(x.v)}))};
   fmt=s.fmt==='avg'?'avg':'long';steered=Math.max(steered,n(s.steered));sound=s.sound!==false}
-const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,hits,tour:trn,dy,dn,me});
+const pack=()=>({...best,sound,fmt,steered,pts,kit,sk:SK,drv,owned,car,aw:AWD,cal,hits,mk:2,tour:trn,dy,dn,me});
 try{take(JSON.parse(localStorage.getItem('longdrive')||'{}'),true)}catch(e){}
 const setNow=()=>({mode:G.mode,aim:G.aim,el:G.el,ev:G.ev,fmt:G.fmt,own:G.own,balls:G.balls,wind:G.wind,pads:G.pads}),keepSet=on=>{try{on?localStorage.setItem('longdriveSet',JSON.stringify(setNow())):localStorage.removeItem('longdriveSet')}catch(e){}};
 const save=()=>{try{localStorage.setItem('longdrive',JSON.stringify(pack()))}catch(e){}};
@@ -474,6 +474,7 @@ function tapSwing(t){
   }else{G.mph=Math.max(T.START,G.mph-(reds()?T.REDMISS:T.MISS));say(dTop<0?'Too early':'Too late','#ffb0a0');tone(140,.18,.25,'sawtooth',.7)}
 }
 /* the middle of the last hits, in ms against the clock, so it stays true whatever the offset is */
+// mk 2: offsets saved while the marker was a wide dot are dropped, because people timed its front edge
 const habit=()=>hits.length<8?null:[...hits].sort((a,b)=>a-b)[hits.length>>1];
 function calText(){const h=habit(),off=h===null?0:h-cal,w=v=>Math.abs(v)+' ms '+(v<0?'early':'late'),fix=Math.abs(off)>=8;
   $('calMsg').textContent=(h===null?'Feels early or late? This lines the game up with your phone.':Math.abs(off)<8?'Your last '+hits.length+' hits are centred. No change needed.':'Your last '+hits.length+' hits were typically '+w(off)+'.')+(cal?' The game is allowing for '+w(cal)+'.':'');
@@ -655,9 +656,11 @@ function ring(now,hit){
   if(!full){arc(180-lz,180+lz,14,hotr?'#d9622b':'#c79a12');arc(180-lz*.33,180+lz*.33,14,'#ffd23e')}
   arc(-hz*2,hz*2,14,'#e07a3a');arc(-hz,hz,14,k?'#ff5a52':'#c8202b');arc(-hz*.35,hz*.35,14,'#fff');
   const pu=G.pulse?clamp(1-(now-G.pulse)/280,0,1):0;if(pu){o.globalAlpha=pu;arc(0,360,4+26*(1-pu),'#ffd23e');o.globalAlpha=1}
-  if(hit!==undefined){const q=Math.abs(G.r),col=q<.35?'#ffd23e':q<1?'#fff':'#ffb0a0',a=A(th),ms=Math.round(Math.abs(hit)/360*G.P*1000),ray=(w,c,k)=>{o.beginPath();o.moveTo(cx+Math.cos(a)*(R-15-k),cy+Math.sin(a)*(R-15-k));o.lineTo(cx+Math.cos(a)*(R+17+k),cy+Math.sin(a)*(R+17+k));o.lineWidth=w;o.strokeStyle=c;o.stroke()};
-    ray(8,'#0e2a19',2);ray(3,'#4fe3ff',0);word(ms?ms+' ms':'Spot on',cx+R*.42,cy-R*.18,ms?38:24,col);word(ms?(hit<0?'early':'late'):'0 ms',cx+R*.42,cy+R*.14,20,col);if(cal)word('allowing '+Math.abs(cal)+' ms '+(cal<0?'early':'late'),cx,cy-R-25,18,'#fff');return}
-  for(let i=7;i>=0;i--){const a=A(th-i*(2+G.n*1.1)),x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;o.globalAlpha=i?.32-.035*i:1;o.beginPath();o.arc(x,y,i?10-i*.6:12,0,7);o.fillStyle='#fff';o.fill();if(!i){o.lineWidth=4;o.strokeStyle='#0e2a19';o.stroke();o.beginPath();o.moveTo(cx+Math.cos(a)*(R-11),cy+Math.sin(a)*(R-11));o.lineTo(cx+Math.cos(a)*(R+11),cy+Math.sin(a)*(R+11));o.lineWidth=3;o.stroke()}}o.globalAlpha=1;
+  /* the marker is one slim line, drawn the same way moving and after the hit, and its position is what gets judged. The tail only ever sits behind it */
+  const a=A(th),ray=(w,col,k)=>{o.beginPath();o.moveTo(cx+Math.cos(a)*(R-17-k),cy+Math.sin(a)*(R-17-k));o.lineTo(cx+Math.cos(a)*(R+19+k),cy+Math.sin(a)*(R+19+k));o.lineWidth=w;o.strokeStyle=col;o.stroke()},line=()=>{ray(9,'#0e2a19',2);ray(4,'#4fe3ff',0)};
+  if(hit!==undefined){const q=Math.abs(G.r),col=q<.35?'#ffd23e':q<1?'#fff':'#ffb0a0',ms=Math.round(Math.abs(hit)/360*G.P*1000);
+    line();word(ms?ms+' ms':'Spot on',cx+R*.42,cy-R*.18,ms?38:24,col);word(ms?(hit<0?'early':'late'):'0 ms',cx+R*.42,cy+R*.14,20,col);if(cal)word('allowing '+Math.abs(cal)+' ms '+(cal<0?'early':'late'),cx,cy-R-25,18,'#fff');return}
+  const tl=16+G.n*2;for(let i=0;i<6;i++){o.globalAlpha=.5-.075*i;arc(th-tl*(i+1)/6,th-tl*i/6,8,'#4fe3ff')}o.globalAlpha=1;line();
   word(full?'Flat out: hit it':hotr?'Red load':'Load',cx,cy-R-25,22,hotr?'#ff8a7a':'#ffd23e');word('Hit',cx+R*.0,cy+R+44,22,'#fff');
   if(G.ph==='cal'){word(10-G.cal.length,cx+R*.42,cy-R*.18,46+pu*8,'#fff');word('to go',cx+R*.42,cy+R*.14,18,'#fff');return}
   const s=Math.round(G.mph),z=pu*8;word(s,cx+R*.42,cy-R*.18,46+z,k?'#ff8a7a':G.n>5?'#ffd23e':'#fff');word('mph',cx+R*.42,cy+R*.14,18,'#fff')}
